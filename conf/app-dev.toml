@@ -1,0 +1,41 @@
+[server]
+host = "0.0.0.0"
+port = 3001
+log_dir = "logs"
+log_level = "debug"
+max_requests_per_second = 100
+global_limit = true
+include_traceback = true
+
+[adb]
+adb_path = "adb"
+api_port = 9001
+clean_times = 50
+run_command_timeout = 120
+
+[app]
+log_filename = "app.log"
+# 日志级别
+log_level = "DEBUG"
+# 100MB
+log_file_size = 100
+# 1为使用多进程安全按日志文件大小切割的文件日志
+log_file_handler_type = 1
+# 日志格式
+formatter_template = 5
+
+[mcp]
+log_filename = "mcp.log"
+# 日志级别
+log_level = "DEBUG"
+# 100MB
+log_file_size = 100
+# 1为使用多进程安全按日志文件大小切割的文件日志
+log_file_handler_type = 1
+# 日志格式
+formatter_template = 8
+
+[ldap]
+# LDAP服务器配置
+server = "ldap://114.251.97.18:60093"
+user_dn = "uid={},cn=eng,dc=cloudplayer-int,dc=haima,dc=me"

@@ -1,0 +1,113 @@
+import { AppTheme } from "../misc/theme.slint";
+import { Icons } from "../misc/fonts.slint";
+import { NotificationItem } from "../misc/notification.slint";
+
+export component StatusBar inherits Rectangle {
+    in property <string> language_mode;
+    in-out property <[NotificationItem]> notifications: [];
+    in-out property <int> rows;
+    in-out property <int> cows;
+    in property <string> message_tip: ""; // 新增消息提示属性
+    callback notification_clicked();
+
+    height: 22px;
+    background: AppTheme.current.statusbar_background; // VS Code blue
+
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 20px;
+
+        // 左边部分：包含git分支、错误/警告和消息提示
+        HorizontalLayout {
+            spacing: 20px;
+
+            // Git branch (mock)
+            HorizontalLayout {
+                spacing: 5px;
+                Text {
+                    text: " master";
+                    color: AppTheme.current.statusbar_foreground;
+                    font-size: 11px;
+                    vertical-alignment: center;
+                }
+            }
+
+            // Errors/Warnings (mock)
+            HorizontalLayout {
+                spacing: 5px;
+                Text {
+                    text: root.rows + " ⊗  " + root.cows + " ⚠";
+                    color: AppTheme.current.statusbar_foreground;
+                    font-size: 11px;
+                    vertical-alignment: center;
+                }
+            }
+
+            // 新增消息提示位
+            if root.message_tip != "": HorizontalLayout {
+                spacing: 5px;
+                Text {
+                    text: root.message_tip;
+                    color: AppTheme.current.statusbar_foreground;
+                    font-size: 11px;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        Rectangle {
+            horizontal-stretch: 1;
+        }
+
+        // 右边部分：包含语言模式、编码和通知图标
+        HorizontalLayout {
+            spacing: 20px;
+
+            // Language Mode
+            if root.language_mode != "": HorizontalLayout {
+                spacing: 5px;
+                Text {
+                    text: root.language_mode;
+                    color: AppTheme.current.statusbar_foreground;
+                    font-size: 11px;
+                    vertical-alignment: center;
+                }
+            }
+
+            // Encoding (mock)
+            Text {
+                text: "UTF-8";
+                color: AppTheme.current.statusbar_foreground;
+                font-size: 11px;
+                vertical-alignment: center;
+            }
+
+            // Notification icon
+            notification-icon := Rectangle {
+                width: 22px;
+                height: 22px;
+                background: touch-area.has-hover ? AppTheme.current.tab_close_hover_background : transparent;
+                callback notification_clicked();
+
+                Text {
+                    text: root.notifications.length > 0 ? Icons.bell_exists : Icons.bell_nothing;
+                    font-family: "codicon";
+                    font-size: 14px;
+                    color: AppTheme.current.statusbar_foreground;
+                    vertical-alignment: center;
+                    horizontal-alignment: center;
+                }
+
+                touch-area := TouchArea {
+                    mouse-cursor: pointer;
+                    width: 22px;
+                    height: 22px;
+                    clicked => {
+                        root.notification_clicked();
+                    }
+                }
+            }
+        }
+    }
+}

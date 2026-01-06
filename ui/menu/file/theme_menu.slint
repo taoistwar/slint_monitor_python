@@ -1,0 +1,49 @@
+ // File menu dropdown popup
+import { AppTheme } from "../../misc/theme.slint";
+
+// Theme submenu popup
+export component ThemeMenuPopup inherits PopupWindow {
+    close-policy: close-on-click-outside;
+
+    callback toggle_theme_clicked();
+
+    // Position will be set by parent
+    width: 180px;
+    height: 30px;
+
+    Rectangle {
+        background: AppTheme.current.panel_background;
+        border-width: 1px;
+        border-color: AppTheme.current.divider;
+        drop-shadow-blur: 8px;
+        drop-shadow-color: #00000080;
+
+        VerticalLayout {
+            padding: 4px;
+            spacing: 2px;
+
+            // Toggle theme menu item
+            Rectangle {
+                height: 28px;
+                background: toggle-theme-touch.has-hover ? AppTheme.current.search_option_checked_background : transparent;
+
+                toggle-theme-touch := TouchArea {
+                    clicked => {
+                        debug("toggle_theme_clicked, ThemeMenuPopup");
+                        root.toggle_theme_clicked();
+                    }
+                }
+
+                HorizontalLayout {
+                    padding-left: 10px;
+                    Text {
+                        text: @tr("menu.toggle_theme");
+                        color: AppTheme.current.text_normal;
+                        vertical-alignment: center;
+                        font-size: 13px;
+                    }
+                }
+            }
+        }
+    }
+}

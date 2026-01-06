@@ -1,0 +1,134 @@
+
+
+import {
+    TextField,
+    MaterialText,
+    Vertical,
+    MaterialWindow,
+    FilledButton,
+    CheckBox,
+    CheckState,
+} from "@material";
+
+export component LoginScreen inherits MaterialWindow {
+    title: "登录";
+
+    in_out property <bool> login_success: false;
+    in_out property <string> error_message: "";
+    in_out property <bool> remember_login: false;
+
+    callback login_requested(string, string, bool);
+
+    Vertical {
+        width: 400px;
+        spacing: 24px;
+        padding: 32px;
+
+        // 标题
+        MaterialText {
+            text: "用户登录";
+            horizontal_alignment: center;
+        }
+
+        // 用户名输入框
+        username_field := TextField {
+            label: "用户名";
+            placeholder_text: "请输入用户名";
+            width: parent.width - 64px;
+
+            accepted => {
+                password_field.focus();
+            }
+        }
+
+        // 密码输入框
+        password_field := TextField {
+            label: "密码";
+            placeholder_text: "请输入密码";
+            width: parent.width - 64px;
+            input-type: password;
+
+            accepted => {
+                root.handle_login();
+            }
+        }
+
+        // 记住登录复选框容器
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+
+            CheckBox {
+                check_state: root.remember_login ? CheckState.checked : CheckState.unchecked;
+                checked_state_changed(check_state) => {
+                    root.remember_login = check_state == CheckState.checked;
+                }
+            }
+
+            MaterialText {
+                text: "30天内免登录";
+                vertical_alignment: center;
+            }
+        }
+
+        // 错误信息显示
+        if root.error_message != "": MaterialText {
+            text: root.error_message;
+            horizontal_alignment: center;
+        }
+
+        // 按钮容器
+        HorizontalLayout {
+            spacing: 12px;
+
+            // 重置按钮
+            reset_button := FilledButton {
+                text: "重置";
+                horizontal_stretch: 1;
+
+                clicked => {
+                    root.reset_form();
+                }
+            }
+
+            // 登录按钮
+            login_button := FilledButton {
+                text: "登录";
+                horizontal_stretch: 2;
+                enabled: username_field.text != "" && password_field.text != "";
+
+                clicked => {
+                    root.handle_login();
+                }
+            }
+        }
+    }
+
+    // 处理登录逻辑 - 这个方法将在Python中被重写
+    function handle_login() {
+        // 实际的登录逻辑在Python的LoginWindow类中实现
+        root.login_requested(username_field.text, password_field.text, root.remember_login);
+    }
+
+    // 重置表单
+    function reset_form() {
+        username_field.text = "";
+        password_field.text = "";
+        root.error_message = "";
+        root.login_success = false;
+        root.remember_login = false;
+        username_field.focus();
+    }
+
+    // 设置用户名和密码（用于自动登录）
+    function set_credentials(username: string, password: string, remember: bool) {
+        username_field.text = username;
+        password_field.text = password;
+        root.remember_login = remember;
+    }
+
+    // 初始化时聚焦用户名输入框
+    init => {
+        username_field.focus();
+    }
+}

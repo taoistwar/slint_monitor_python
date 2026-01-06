@@ -1,0 +1,72 @@
+// Help menu dropdown popup
+import { AppTheme } from "../misc/theme.slint";
+export component HelpMenuPopup inherits PopupWindow {
+    close-policy: close-on-click-outside;
+
+    callback about_clicked();
+    callback welcome_clicked();
+
+    // Remove fixed x position, will be set dynamically
+    y: 30px;
+    width: 180px;
+    height: 60px;
+
+    Rectangle {
+        background: AppTheme.current.panel_background;
+        border-width: 1px;
+        border-color: AppTheme.current.divider;
+        drop-shadow-blur: 8px;
+        drop-shadow-color: #00000080;
+
+        VerticalLayout {
+            padding: 4px;
+            spacing: 2px;
+
+            // About menu item
+            Rectangle {
+                height: 28px;
+                background: about-touch.has-hover ? AppTheme.current.search_option_checked_background : transparent;
+
+                about-touch := TouchArea {
+                    clicked => {
+                        root.about_clicked();
+                        root.close();
+                    }
+                }
+
+                HorizontalLayout {
+                    padding-left: 10px;
+                    Text {
+                        text: @tr("menu.about");
+                        color: AppTheme.current.text_normal;
+                        vertical-alignment: center;
+                        font-size: 13px;
+                    }
+                }
+            }
+
+            // Welcome menu item
+            Rectangle {
+                height: 28px;
+                background: welcome-touch.has-hover ? AppTheme.current.search_option_checked_background : transparent;
+
+                welcome-touch := TouchArea {
+                    clicked => {
+                        root.welcome_clicked();
+                        root.close();
+                    }
+                }
+
+                HorizontalLayout {
+                    padding-left: 10px;
+                    Text {
+                        text: @tr("menu.welcome");
+                        color: AppTheme.current.text_normal;
+                        vertical-alignment: center;
+                        font-size: 13px;
+                    }
+                }
+            }
+        }
+    }
+}

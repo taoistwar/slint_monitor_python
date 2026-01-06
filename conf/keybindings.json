@@ -1,0 +1,124 @@
+{
+  "keybindings": [
+    {
+      "command": "file.new",
+      "key": "Ctrl+N",
+      "when": "global",
+      "description": "新建文件"
+    },
+    {
+      "command": "file.open",
+      "key": "Ctrl+O",
+      "when": "global",
+      "description": "打开文件"
+    },
+    {
+      "command": "file.save",
+      "key": "Ctrl+S",
+      "when": "editorFocus",
+      "description": "保存文件"
+    },
+    {
+      "command": "file.saveAll",
+      "key": "Ctrl+Shift+S",
+      "when": "global",
+      "description": "保存所有文件"
+    },
+    {
+      "command": "file.close",
+      "key": "Ctrl+W",
+      "when": "editorFocus",
+      "description": "关闭当前编辑器"
+    },
+    {
+      "command": "file.closeAll",
+      "key": "Ctrl+Shift+W",
+      "when": "global",
+      "description": "关闭所有编辑器"
+    },
+    {
+      "command": "file.closeFolder",
+      "key": "Ctrl+Shift+F",
+      "when": "global",
+      "description": "关闭当前文件夹"
+    },
+    {
+      "command": "edit.undo",
+      "key": "Ctrl+Z",
+      "when": "editorFocus",
+      "description": "撤销"
+    },
+    {
+      "command": "edit.redo",
+      "key": "Ctrl+Y",
+      "when": "editorFocus",
+      "description": "重做"
+    },
+    {
+      "command": "edit.cut",
+      "key": "Ctrl+X",
+      "when": "editorFocus",
+      "description": "剪切"
+    },
+    {
+      "command": "edit.copy",
+      "key": "Ctrl+C",
+      "when": "editorFocus",
+      "description": "复制"
+    },
+    {
+      "command": "edit.paste",
+      "key": "Ctrl+V",
+      "when": "editorFocus",
+      "description": "粘贴"
+    },
+    {
+      "command": "edit.selectAll",
+      "key": "Ctrl+A",
+      "when": "editorFocus",
+      "description": "全选"
+    },
+    {
+      "command": "view.commandPalette",
+      "key": "Ctrl+Shift+P",
+      "when": "global",
+      "description": "打开命令面板"
+    },
+    {
+      "command": "view.commandPalette",
+      "key": "F1",
+      "when": "global",
+      "description": "打开命令面板"
+    },
+    {
+      "command": "view.explorer",
+      "key": "Ctrl+Shift+E",
+      "when": "global",
+      "description": "切换到资源管理器"
+    },
+    {
+      "command": "view.search",
+      "key": "Ctrl+Shift+F",
+      "when": "global",
+      "description": "切换到搜索视图"
+    },
+    {
+      "command": "editor.toggleTheme",
+      "key": "Ctrl+K Ctrl+T",
+      "when": "global",
+      "description": "切换主题"
+    },
+    {
+      "command": "editor.toggleLanguage",
+      "key": "Ctrl+K Ctrl+L",
+      "when": "global",
+      "description": "切换语言"
+    },
+    {
+      "command": "view.commandPalette",
+      "key": "Ctrl+Shift+P",
+      "when": "global",
+      "description": "打开命令面板"
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+// About dialog component
+import { AppTheme } from "../misc/theme.slint";
+export component AboutDialog inherits PopupWindow {
+    close-policy: close-on-click-outside;
+
+    // 背景容器
+    Rectangle {
+        background: AppTheme.current.window_background;
+        border-radius: 8px;
+        border-width: 1px;
+        border-color: AppTheme.current.divider;
+
+        // 添加阴影效果
+        drop-shadow-blur: 16px;
+        drop-shadow-color: #00000080;
+        drop-shadow-offset-y: 4px;
+
+        VerticalLayout {
+            padding: 24px;
+            spacing: 16px;
+            min-width: 400px;
+            min-height: 300px;
+
+            Text {
+                text: "📊";
+                font-size: 48px;
+                horizontal-alignment: center;
+            }
+
+            Text {
+                text: "Slint Monitor";
+                font-size: 24px;
+                font-weight: 700;
+                horizontal-alignment: center;
+                color: AppTheme.current.text_normal;
+            }
+
+            Text {
+                text: @tr("about.version");
+                font-size: 14px;
+                horizontal-alignment: center;
+                color: AppTheme.current.text_normal;
+            }
+
+            Text {
+                text: @tr("about.description");
+                font-size: 13px;
+                horizontal-alignment: center;
+                color: AppTheme.current.text_muted;
+                wrap: word-wrap;
+            }
+
+            Text {
+                text: @tr("about.copyright");
+                font-size: 12px;
+                horizontal-alignment: center;
+                color: AppTheme.current.text_extra_muted;
+            }
+
+            Rectangle {
+                height: 1px;
+                background: AppTheme.current.divider;
+            }
+
+            VerticalLayout {
+                spacing: 6px;
+
+                Text {
+                    text: @tr("about.tech_stack");
+                    font-size: 13px;
+                    font-weight: 600;
+                    color: AppTheme.current.text_normal;
+                }
+
+                Text {
+                    text: @tr("about.slint_ui");
+                    font-size: 12px;
+                    color: AppTheme.current.text_muted;
+                }
+
+                Text {
+                    text: @tr("about.python");
+                    font-size: 12px;
+                    color: AppTheme.current.text_muted;
+                }
+
+                Text {
+                    text: @tr("about.material_design");
+                    font-size: 12px;
+                    color: AppTheme.current.text_muted;
+                }
+            }
+        }
+    }
+}

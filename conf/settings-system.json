@@ -1,0 +1,57 @@
+{
+  "theme": {
+    "current": "light"
+  },
+  "language": {
+    "current": "zh_CN"
+  },
+  "editor": {
+    "default": "text",
+    "mappings": {
+      ".md": "markdown",
+      ".png": "image",
+      ".jpg": "image",
+      ".jpeg": "image",
+      ".gif": "image",
+      ".bmp": "image",
+      ".webp": "image",
+      ".ico": "binary",
+      ".pyc": "binary",
+      ".exe": "binary",
+      ".dll": "binary",
+      ".so": "binary",
+      ".dylib": "binary",
+      ".zip": "binary",
+      ".tar": "binary",
+      ".gz": "binary",
+      ".7z": "binary",
+      ".rar": "binary",
+      ".pdf": "binary",
+      ".pyo": "binary",
+      ".dat": "binary",
+      ".db": "binary",
+      ".sqlite": "binary"
+    },
+    "language_modes": {
+      ".py": "Python",
+      ".slint": "Slint",
+      ".js": "JavaScript",
+      ".ts": "TypeScript",
+      ".json": "JSON",
+      ".md": "Markdown",
+      ".html": "HTML",
+      ".css": "CSS",
+      ".rs": "Rust",
+      ".go": "Go",
+      ".java": "Java",
+      ".c": "C",
+      ".cpp": "C++",
+      ".h": "C/C++ Header",
+      ".sh": "Shell Script",
+      ".bat": "Batch",
+      ".ps1": "PowerShell",
+      ".txt": "Plain Text",
+      ".sql": "SQL"
+    }
+  }
+}

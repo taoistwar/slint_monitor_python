@@ -1,0 +1,96 @@
+import { FileItem } from "./explorer.slint";
+import { OpenEditorsPanel } from "./opened_editors_panel.slint";
+import { OpenExplorerPanel } from "./opened_explorer_panel.slint";
+import { EditorTab } from "../../editor/editor.slint";
+import { TextButton, FilledButton } from "../../../material-1.0/material.slint";
+import { ScrollView } from "std-widgets.slint";
+import { AppTheme } from "../../misc/theme.slint";
+
+
+export component ExplorerSideBar inherits Rectangle {
+    background: AppTheme.current.sidebar_background;
+
+    // Open Editors section
+    in-out property <[EditorTab]> open_editors;
+    in-out property <int> active_editor_index: 0;
+    callback switch_editor(int);
+    callback new_untitled_file();
+    callback save_all();
+    callback close_all();
+    callback close_editor_tab(int);
+
+    // Explorer callbacks
+    in-out property <[FileItem]> files;
+    callback file_selected(string);
+    callback open_folder();
+    callback toggle_folder(string);
+    callback new_file();
+    callback new_folder();
+    callback refresh_explorer();
+    callback collapse_folders();
+
+    VerticalLayout {
+        padding: 0px;
+
+        // Header
+        Rectangle {
+            height: 30px;
+            HorizontalLayout {
+                Text {
+                    text: @tr("sidebar.explorer_title");
+                    color: AppTheme.current.sidebar_header_foreground;
+                    font-size: 11px;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        // Open Editors section
+        OpenEditorsPanel {
+            open_editors: root.open_editors;
+            active_editor_index: root.active_editor_index;
+            switch_editor(idx) => {
+                root.switch_editor(idx);
+            }
+            new_untitled_file => {
+                root.new_untitled_file();
+            }
+            save_all => {
+                root.save_all();
+            }
+            close_all => {
+                root.close_all();
+            }
+            close_editor_tab(idx) => {
+                root.close_editor_tab(idx);
+            }
+        }
+
+        // Explorer section
+        OpenExplorerPanel {
+            files: root.files;
+            file_selected(path) => {
+                root.file_selected(path);
+            }
+            open_folder => {
+                root.open_folder();
+            }
+            toggle_folder(path) => {
+                root.toggle_folder(path);
+            }
+            new_file => {
+                root.new_file();
+            }
+            new_folder => {
+                root.new_folder();
+            }
+            refresh_explorer => {
+                root.refresh_explorer();
+            }
+            collapse_folders => {
+                root.collapse_folders();
+            }
+        }
+    }
+}

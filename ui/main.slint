@@ -1,0 +1,606 @@
+// Copyright © SixtyFPS GmbH <info@slint.dev>
+// SPDX-License-Identifier: MIT
+
+import {
+    Button,
+    ScrollView,
+    TextEdit,
+    ListView,
+} from "std-widgets.slint";
+
+import { MenuBar } from "./menu/menu.slint";
+import { AboutDialog } from "./misc/about_dialog.slint";
+import { CommandPalette, CommandItem } from "./misc/command_palette.slint";
+import {
+    KeyboardConfigDialog,
+    KeybindingItem,
+} from "./misc/keyboard_config.slint";
+import "./fonts/codicon.ttf";
+import { Icons } from "./misc/fonts.slint";
+import { AppTheme, AppThemeColors } from "./misc/theme.slint";
+
+import { TextField, FilledButton, TextButton } from "@material";
+import { ActivityBar } from "./activitybar/activitybar.slint";
+import { FileItem } from "./sidebar/explorer/explorer.slint";
+
+
+import { EditorTab } from "./editor/editor.slint";
+import { MarkdownBlock } from "./editor/markdown_editor.slint";
+import { StatusBar } from "./statusbar/statusbar.slint";
+import { ExplorerSideBar } from "./sidebar/explorer/explorer_sidebar.slint";
+import { SearchSideBar } from "./sidebar/search/search_sidebar.slint";
+import { FileSearchResult } from "./sidebar/search/search_sidebar.slint";
+import { FileEditor } from "./editor/editor.slint";
+import { EmojiCategory } from "./editor/tool_editor.slint";
+import {
+    GlobalKeybindings,
+    KeybindingsConfig,
+} from "./misc/global_keybindings.slint";
+import {
+    NotificationPanel,
+    NotificationItem,
+    NotificationType,
+} from "./misc/notification.slint";
+
+
+export component MainWindow inherits Window {
+    title: "Welcome";
+    preferred-width: 1200px;
+    preferred-height: 768px;
+    background: AppTheme.current.window_background;
+
+    in property <bool> dev_mode;
+    in-out property current_theme <=> AppTheme.current;
+    in-out property keybindings <=> GlobalKeybindings.config;
+    in-out property <AppThemeColors> light;
+    in-out property <AppThemeColors> dark;
+
+    in-out property <[FileItem]> files: [];
+    in-out property <[EditorTab]> open_editors: [];
+    in-out property <int> active_editor_index: 0;
+    in-out property <length> sidebar_width: 200px;
+    in-out property <int> current_sidebar_view: 0; // 0: Explorer, 1: Search
+    in-out property <[FileSearchResult]> search_results: [];
+    in-out property <string> current_language_mode: "Plain Text";
+    in-out property <[MarkdownBlock]> active_markdown_blocks: [];
+    in-out property <int> focus_trigger: 0;
+    in-out property <bool> save_trigger: false;
+    in-out property <string> current_theme_code: "light";
+    in-out property <[CommandItem]> theme_items: [];
+    in-out property <[CommandItem]> language_items: [];
+    in-out property <[CommandItem]> command_palette_items: [];
+    in-out property <[NotificationItem]> notifications: [];
+    in-out property <string> message_tip: ""; // 新增消息提示属性
+    in-out property <bool> notification_panel_visible: false;
+
+    callback open_file();
+    callback open_folder();
+    callback close_folder_clicked();
+    callback file_selected(string);
+    callback save_file(string);
+    callback toggle_folder(string);
+    callback switch_editor_tab(int);
+    callback close_editor_tab(int);
+    callback switch_sidebar_view(int);
+    callback perform_search(string, string, string, string);
+    callback perform_replace_all(string, string, string, string);
+    callback open_file_at_line(string, int);
+    callback toggle_search_result_expanded(int);
+    callback update_markdown_block(int, string);
+    callback set_markdown_block_editing(int, bool);
+    callback new_untitled_file();
+    callback save_current_file();
+    callback save_all_files();
+    callback close_all_editors();
+    callback close_current_file();
+    callback new_file();
+    callback new_folder();
+    callback refresh_explorer();
+    callback collapse_folders();
+    callback open_welcome_page();
+    callback save_keybindings([KeybindingItem]);
+    callback reset_keybindings();
+    callback edit_keybinding(string, string);
+    callback remove_keybinding(string, string);
+    callback prepare_keyboard_config() -> bool;
+    callback apply_theme(string, bool);
+    callback apply_language(string, bool);
+    callback handle_key_event(string, KeyboardModifiers, bool, string);
+    callback handle_keybingds_event(string, KeyboardModifiers, bool, string)->string;
+    callback filter_keyboard_config(string);
+    in-out property <[KeybindingItem]> keyboard_config_items: [];
+    in-out property <bool> is_recording_keybinding: false;
+    in-out property <string> recorded_keybinding: "";
+    callback cancel_recording_keybinding();
+    callback confirm_recording_keybinding();
+
+    callback prepare_theme_palette();
+    callback filter_theme_palette(string);
+    callback prepare_language_palette();
+    callback filter_language_palette(string);
+    callback prepare_command_palette();
+    callback filter_command_palette(string);
+    callback show_notification(string, int, int);
+    callback close_notification(int);
+    callback toggle_notification_panel();
+    callback close_notification_panel();
+    callback clear_status_bar_message(); // 清除状态栏消息回调
+
+    // 补全相关属性和回调
+    in-out property <[string]> completion_items: [];
+    in-out property <bool> completion_visible: false;
+    in-out property <int> completion_selected_index: 0;
+    callback select_completion(int);
+    callback close_completion();
+
+    // Tool callbacks
+    callback tool_url_encode(string) -> string;
+    callback tool_url_decode(string) -> string;
+    callback tool_timestamp_to_date(string, string) -> string;
+    callback tool_date_to_timestamp(string, string) -> string;
+    callback tool_base64_encode(string) -> string;
+    callback tool_base64_decode(string) -> string;
+    callback get_current_timestamp() -> string;
+    callback get_current_timestamp_int() -> string;
+    callback get_current_timestamp_formatted() -> string;
+    callback copy_to_clipboard(string);
+    callback tool_calculate_hash(string, string) -> string;
+    callback execute_command(string) -> bool;
+    callback open_image_editor(string);
+    callback image_editor_load_image();
+    callback image_editor_save_image(string, int, int, int, int, int, int, int, int, int);
+    callback image_editor_apply_basic_edit(string, int, int, int, int, int, int, int, int, int);
+    callback image_editor_apply_ai_edit(string, string);
+
+    in-out property <[EmojiCategory]> emoji_categories;
+    //
+    forward-focus: main-key-handler;
+
+    // 捕获全局键盘事件
+    main-key-handler := FocusScope {
+        key-pressed(event) => {
+            root.handle_key_event(event.text, event.modifiers, event.repeat, "global");
+            // 返回reject表示事件未处理，允许默认行为
+            return reject;
+        }
+    }
+
+    VerticalLayout {
+        // 补全窗口组件将在后续实现
+
+        if dev_mode: HorizontalLayout {
+            Button {
+                width: 80px;
+                text: "切换主题";
+                clicked => {
+                    root.show_theme_palette();
+                }
+            }
+
+            Button {
+                width: 80px;
+                text: "切换语言";
+                clicked => {
+                    root.show_language_palette();
+                }
+            }
+
+            Button {
+                width: 80px;
+                text: "辅助工具";
+                clicked => {
+                    root.execute_command("tools.open");
+                }
+            }
+
+            Button {
+                width: 80px;
+                text: "命令面板";
+                clicked => {
+                    root.show_command_palette();
+                }
+            }
+
+            Button {
+                width: 80px;
+                text: "快捷键配置";
+                clicked => {
+                    root.show_keyboard_config();
+                }
+            }
+
+            Text { }
+        }
+        MenuBar {
+            new_text_file_clicked => {
+                root.new_untitled_file();
+            }
+            save_file_clicked => {
+                root.save_current_file();
+            }
+            close_file_clicked => {
+                root.close_current_file();
+            }
+            open_file_clicked => {
+                root.open_file();
+            }
+            open_folder_clicked => {
+                root.open_folder();
+            }
+            about_clicked => {
+                root.show_about();
+            }
+            welcome_clicked => {
+                root.open_welcome_page();
+            }
+            toggle_theme_clicked => {
+                debug("toggle_theme_clicked, Main");
+                root.show_theme_palette();
+            }
+            toggle_language_clicked => {
+                debug("toggle_language_clicked, Main");
+                root.show_language_palette();
+            }
+            open_command_palette_clicked => {
+                root.show_command_palette();
+            }
+            close_folder_clicked => {
+                root.close_folder_clicked();
+            }
+            open_keyboard_config => {
+                root.show_keyboard_config();
+            }
+            open_image_clicked => {
+                root.open_image_editor("");
+            }
+        }
+
+        HorizontalLayout {
+            ActivityBar {
+                active_view: root.current_sidebar_view;
+                switch_view(idx) => {
+                    root.switch_sidebar_view(idx);
+                }
+            }
+
+            sidebar-container := Rectangle {
+                width: root.sidebar_width;
+
+                // Show ExplorerSideBar when current_sidebar_view == 0
+                if root.current_sidebar_view == 0: ExplorerSideBar {
+                    files: root.files;
+                    open_editors: root.open_editors;
+                    active_editor_index: root.active_editor_index;
+                    open_folder => {
+                        root.open_folder();
+                    }
+                    file_selected(path) => {
+                        root.file_selected(path);
+                    }
+                    toggle_folder(path) => {
+                        root.toggle_folder(path);
+                    }
+                    switch_editor(idx) => {
+                        root.switch_editor_tab(idx);
+                    }
+                    new_untitled_file => {
+                        root.new_untitled_file();
+                    }
+                    save_all => {
+                        root.save_all_files();
+                    }
+                    close_all => {
+                        root.close_all_editors();
+                    }
+                    close_editor_tab(idx) => {
+                        root.close_editor_tab(idx);
+                    }
+                    new_file => {
+                        root.new_file();
+                    }
+                    new_folder => {
+                        root.new_folder();
+                    }
+                    refresh_explorer => {
+                        root.refresh_explorer();
+                    }
+                    collapse_folders => {
+                        root.collapse_folders();
+                    }
+                }
+
+                // Show SearchSideBar when current_sidebar_view == 1
+                if root.current_sidebar_view == 1: SearchSideBar {
+                    search_results: root.search_results;
+                    perform_search => {
+                        root.perform_search(
+                            self.search_query,
+                            self.replace_text,
+                            self.files_to_include,
+                            self.files_to_exclude);
+                    }
+                    perform_replace_all => {
+                        root.perform_replace_all(
+                            self.search_query,
+                            self.replace_text,
+                            self.files_to_include,
+                            self.files_to_exclude);
+                    }
+                    open_file_at_line(path, line) => {
+                        root.open_file_at_line(path, line);
+                    }
+                    toggle_search_result_expanded(idx) => {
+                        root.toggle_search_result_expanded(idx);
+                    }
+                }
+            }
+
+            // Resizable splitter
+            splitter := Rectangle {
+                width: 4px;
+                background: touch-area.has-hover ? #007acc : #3c3c3c;
+
+                touch-area := TouchArea {
+                    width: 8px; // Wider touch area for easier grabbing
+                    x: -2px;
+                    mouse-cursor: ew-resize;
+
+                    property <length> last-mouse-x;
+
+                    moved => {
+                        if (self.pressed) {
+                            // Calculate delta and update width
+                            root.sidebar_width = max(150px, min(600px, root.sidebar_width + (self.mouse-x - self.last-mouse-x)));
+                        }
+                        self.last-mouse-x = self.mouse-x;
+                    }
+                }
+            }
+
+            // Editor Area
+            file-editor:=FileEditor {
+                horizontal-stretch: 1;
+                tabs: root.open_editors;
+                active_tab_index: root.active_editor_index;
+                markdown_blocks: root.active_markdown_blocks;
+                focus_trigger: root.focus_trigger;
+                save_trigger: root.save_trigger;
+                switch_tab(idx) => {
+                    root.switch_editor_tab(idx);
+                }
+                close_tab(idx) => {
+                    root.close_editor_tab(idx);
+                }
+                save_file(content) => {
+                    debug("Main window saving file...", content);
+                    root.save_file(content);
+                }
+                update_markdown_block(idx, content) => {
+                    root.update_markdown_block(idx, content);
+                }
+                set_markdown_editing(idx, editing) => {
+                    root.set_markdown_block_editing(idx, editing);
+                }
+                tool_url_encode(s) => {
+                    root.tool_url_encode(s)
+                }
+                tool_url_decode(s) => {
+                    root.tool_url_decode(s)
+                }
+                tool_timestamp_to_date(s, unit) => {
+                    root.tool_timestamp_to_date(s, unit)
+                }
+                tool_date_to_timestamp(s, unit) => {
+                    root.tool_date_to_timestamp(s, unit)
+                }
+                tool_base64_encode(s) => {
+                    root.tool_base64_encode(s)
+                }
+                tool_base64_decode(s) => {
+                    root.tool_base64_decode(s)
+                }
+                get_current_timestamp() => {
+                    root.get_current_timestamp()
+                }
+                get_current_timestamp_int() => {
+                    root.get_current_timestamp_int()
+                }
+                get_current_timestamp_formatted() => {
+                    root.get_current_timestamp_formatted()
+                }
+                copy_to_clipboard(s) => {
+                    root.copy_to_clipboard(s)
+                }
+                tool_calculate_hash(s, algo) => {
+                    root.tool_calculate_hash(s, algo)
+                }
+                emoji_categories: root.emoji_categories;
+                image_editor_load_image() => {
+                    root.image_editor_load_image()
+                }
+                image_editor_save_image(path, scale, rotation, brightness, contrast, saturation, crop_x, crop_y, crop_width, crop_height) => {
+                    root.image_editor_save_image(path, scale, rotation, brightness, contrast, saturation, crop_x, crop_y, crop_width, crop_height)
+                }
+                image_editor_apply_basic_edit(path, scale, rotation, brightness, contrast, saturation, crop_x, crop_y, crop_width, crop_height) => {
+                    root.image_editor_apply_basic_edit(path, scale, rotation, brightness, contrast, saturation, crop_x, crop_y, crop_width, crop_height)
+                }
+                image_editor_apply_ai_edit(path, prompt) => {
+                    root.image_editor_apply_ai_edit(path, prompt)
+                }
+            }
+        }
+
+        StatusBar {
+            language_mode: root.current_language_mode;
+            notifications: root.notifications;
+            message_tip: root.message_tip; // 新增消息提示属性绑定
+            notification_clicked => {
+                root.toggle_notification_panel();
+            }
+        }
+    }
+
+    // Notification panel for status bar
+    NotificationPanel {
+        width: 450px;
+        height: root.notifications.length == 0 ? 60px : min(450px, root.notifications.length * 70px + 50px);
+        x: root.width - self.width - 20px;
+        y: root.height - self.height - 26px; // Position above status bar
+        notifications: root.notifications;
+        visible: root.notification_panel_visible;
+        close_notification(id) => {
+            root.close_notification(id);
+        }
+        close_panel => {
+            root.close_notification_panel();
+        }
+    }
+
+    about_dialog := AboutDialog {
+        width: 400px;
+        height: 300px;
+        x: (root.width - self.width) / 2;
+        y: (root.height - self.height) / 2;
+    }
+
+    // 快捷键配置对话框
+    keyboard_config_dialog := KeyboardConfigDialog {
+        width: 800px;
+        height: 600px;
+        x: (root.width - self.width) / 2;
+        y: (root.height - self.height) / 2;
+        keybindings: root.keyboard_config_items;
+        is_recording: root.is_recording_keybinding;
+        recorded_key: root.recorded_keybinding;
+
+        save_keybindings(new_bindings) => {
+            root.save_keybindings(new_bindings);
+        }
+
+        cancel => {
+            self.close();
+        }
+
+        reset_to_defaults => {
+            root.reset_keybindings();
+        }
+
+        edit_keybinding(command, when) => {
+            root.edit_keybinding(command, when);
+        }
+
+        remove_keybinding(command, when) => {
+            root.remove_keybinding(command, when);
+        }
+
+        filter_keybindings(text) => {
+            root.filter_keyboard_config(text);
+        }
+
+        cancel_recording => {
+            root.cancel_recording_keybinding();
+        }
+
+        confirm_recording => {
+            root.confirm_recording_keybinding();
+        }
+
+        key_event(text, modifiers, repeat) => {
+            return root.handle_keybingds_event(text, modifiers, repeat, "keyboard_config");
+        }
+    }
+
+    // Theme selection command palette
+    theme_palette := CommandPalette {
+        x: (root.width - self.width) / 2;
+        y: 100px;
+        items: root.theme_items;
+        initial_selected_index: root.get_current_theme_index();
+
+        item_selected(code) => {
+            root.apply_theme(code, true);
+        }
+
+        preview_item(code) => {
+            root.apply_theme(code, false);
+        }
+
+        filter_changed(text) => {
+            root.filter_theme_palette(text);
+        }
+    }
+
+    // Language selection command palette
+    language_palette := CommandPalette {
+        x: (root.width - self.width) / 2;
+        y: 100px;
+        items: root.language_items;
+        initial_selected_index: 0;
+
+        item_selected(code) => {
+            debug("language_selected code: ", code);
+            root.apply_language(code, true);
+        }
+
+        preview_item(code) => {
+            debug("language_preview code: ", code);
+            root.apply_language(code, false);
+        }
+
+        filter_changed(text) => {
+            root.filter_language_palette(text);
+        }
+    }
+
+    // Generic Command Palette
+    generic_command_palette := CommandPalette {
+        x: (root.width - self.width) / 2;
+        y: 100px;
+        items: root.command_palette_items;
+        initial_selected_index: 0;
+
+        item_selected(code) => {
+            root.execute_command(code);
+        }
+
+        filter_changed(text) => {
+            root.filter_command_palette(text);
+        }
+    }
+
+    function show_about() {
+        debug("show_about called");
+        about_dialog.show();
+    }
+    function show_theme_palette() {
+        prepare_theme_palette();
+        debug("show_theme_palette called");
+        theme_palette.show();
+    }
+
+    function show_language_palette() {
+        prepare_language_palette();
+        debug("show_language_palette called");
+        language_palette.show();
+    }
+
+    public function show_command_palette() {
+        prepare_command_palette();
+        generic_command_palette.show();
+    }
+
+    function show_keyboard_config() {
+        debug("display_keyboard_config called");
+        if (root.prepare_keyboard_config()) {
+            keyboard_config_dialog.show();
+        }
+    }
+
+    function get_current_theme_index() -> int {
+        // Return 1 for dark theme, 0 for light theme
+        if (root.current_theme_code == "dark") {
+            return 1;
+        }
+        return 0; // Light theme
+    }
+}

@@ -1,0 +1,172 @@
+import { FileMenuPopup } from "./file/file_menu.slint";
+import { HelpMenuPopup } from "./help_menu.slint";
+import { AppTheme } from "../misc/theme.slint";
+
+export component MenuBar inherits Rectangle {
+    height: 30px;
+    background: AppTheme.current.panel_background;
+
+    callback new_text_file_clicked();
+    callback save_file_clicked();
+    callback close_file_clicked();
+    callback open_file_clicked();
+    callback open_folder_clicked();
+    callback open_image_clicked();
+    callback close_folder_clicked();
+    callback about_clicked();
+    callback welcome_clicked();
+    callback toggle_theme_clicked();
+    callback toggle_language_clicked();
+    callback open_command_palette_clicked();
+    callback open_keyboard_config();
+
+    function show_file_menu() {
+        file_menu_popup.show();
+    }
+
+    function show_help_menu() {
+        help_menu_popup.show();
+    }
+
+    HorizontalLayout {
+        alignment: start;
+        padding-left: 10px;
+        spacing: 20px;
+
+        // File menu button
+        Rectangle {
+            width: 40px;
+            height: 30px;
+            background: file-touch.has-hover ? AppTheme.current.splitter_background : transparent;
+
+            file-touch := TouchArea {
+                clicked => {
+                    root.show_file_menu();
+                }
+            }
+
+            Text {
+                text: @tr("menu.file");
+                color: AppTheme.current.text_normal;
+                vertical-alignment: center;
+                font-size: 13px;
+                x: 5px;
+            }
+        }
+
+        Text {
+            text: @tr("menu.edit");
+            color: AppTheme.current.text_normal;
+            vertical-alignment: center;
+            font-size: 13px;
+        }
+
+        Text {
+            text: @tr("menu.selection");
+            color: AppTheme.current.text_normal;
+            vertical-alignment: center;
+            font-size: 13px;
+        }
+
+        Text {
+            text: @tr("menu.view");
+            color: AppTheme.current.text_normal;
+            vertical-alignment: center;
+            font-size: 13px;
+        }
+
+        Text {
+            text: @tr("menu.go");
+            color: AppTheme.current.text_normal;
+            vertical-alignment: center;
+            font-size: 13px;
+        }
+
+        Text {
+            text: @tr("menu.run");
+            color: AppTheme.current.text_normal;
+            vertical-alignment: center;
+            font-size: 13px;
+        }
+
+        Text {
+            text: @tr("menu.terminal");
+            color: AppTheme.current.text_normal;
+            vertical-alignment: center;
+            font-size: 13px;
+        }
+
+        // Help menu button
+        help-menu-btn := Rectangle {
+            width: 40px;
+            height: 30px;
+            background: help-touch.has-hover ? AppTheme.current.splitter_background : transparent;
+
+            help-touch := TouchArea {
+                clicked => {
+                    root.show_help_menu();
+                }
+            }
+
+            Text {
+                text: @tr("menu.help");
+                color: AppTheme.current.text_normal;
+                vertical-alignment: center;
+                font-size: 13px;
+                x: 5px;
+            }
+        }
+    }
+
+    file_menu_popup := FileMenuPopup {
+        new_text_file_clicked => {
+            root.new_text_file_clicked();
+        }
+        save_file_clicked => {
+            root.save_file_clicked();
+        }
+        close_file_clicked => {
+            root.close_file_clicked();
+        }
+        open_file_clicked => {
+            root.open_file_clicked();
+        }
+        open_folder_clicked => {
+            root.open_folder_clicked();
+        }
+        close_folder_clicked => {
+            root.close_folder_clicked();
+        }
+        toggle_theme_clicked => {
+            debug("toggle_theme_clicked, MenuBar");
+            root.toggle_theme_clicked();
+            file_menu_popup.close();
+        }
+        toggle_language_clicked => {
+            debug("toggle_language_clicked, MenuBar");
+            root.toggle_language_clicked();
+            file_menu_popup.close();
+        }
+        open_command_palette_clicked => {
+            root.open_command_palette_clicked();
+            file_menu_popup.close();
+        }
+        open_keyboard_config => {
+            root.open_keyboard_config();
+            file_menu_popup.close();
+        }
+        open_image_clicked => {
+            root.open_image_clicked();
+        }
+    }
+
+    help_menu_popup := HelpMenuPopup {
+        x: help-menu-btn.x;
+        about_clicked => {
+            root.about_clicked();
+        }
+        welcome_clicked => {
+            root.welcome_clicked();
+        }
+    }
+}

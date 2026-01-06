@@ -1,0 +1,426 @@
+import { ListView } from "std-widgets.slint";
+import { Icons } from "../../misc/fonts.slint";
+import { AppTheme } from "../../misc/theme.slint";
+export component SearchInput inherits Rectangle {
+    in-out property <string> text <=> input.text;
+    in-out property <string> placeholder-text;
+    callback accepted;
+
+    background: transparent;
+    border-width: 0px;
+
+    input := TextInput {
+        color: AppTheme.current.text_normal;
+        font-size: 12px;
+        vertical-alignment: center;
+        single-line: true;
+        accepted => {
+            root.accepted();
+        }
+    }
+
+    if root.text == "" && root.placeholder-text != "": Text {
+        text: root.placeholder-text;
+        color: AppTheme.current.text_placeholder;
+        font-size: 12px;
+        vertical-alignment: center;
+        x: 0px;
+    }
+}
+
+export struct SearchMatch {
+        line_number: int,
+    line_content: string,
+
+    }
+
+    export struct FileSearchResult {
+        file_name: string,
+    file_path: string,
+    matches: [SearchMatch]
+        ,
+    expanded: bool,
+
+    }
+
+    component SearchOptionButton inherits Rectangle {
+    in-out property <string> text;
+    in-out property <bool> checked;
+    callback clicked();
+
+    width: 20px;
+    height: 20px;
+    background: checked ? AppTheme.current.search_option_checked_background : transparent;
+    border-radius: 3px;
+
+    TouchArea {
+        clicked => {
+            root.clicked();
+        }
+    }
+
+    Text {
+        text: root.text;
+        color: root.checked ? AppTheme.current.search_option_checked_foreground : AppTheme.current.search_option_foreground;
+        font-size: 10px;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+export component SearchSideBar inherits Rectangle {
+    background: AppTheme.current.sidebar_background;
+
+    in-out property <string> search_query;
+    in-out property <string> replace_text;
+    in-out property <string> files_to_include;
+    in-out property <string> files_to_exclude;
+    in-out property <[FileSearchResult]> search_results;
+
+    in-out property <bool> show_replace;
+    in-out property <bool> show_details;
+
+    callback perform_search();
+    callback perform_replace_all();
+    callback open_file_at_line(string, int);
+    callback toggle_search_result_expanded(int);
+
+    VerticalLayout {
+        padding: 10px;
+        spacing: 0px;
+        alignment: start;
+
+        // Header
+        Rectangle {
+            height: 30px;
+            HorizontalLayout {
+                Text {
+                    text: @tr("sidebar.search_title");
+                    color: AppTheme.current.sidebar_header_foreground;
+                    font-size: 11px;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        // Search Widget Container
+        Rectangle {
+            background: AppTheme.current.sidebar_background;
+
+            VerticalLayout {
+                spacing: 6px;
+
+                // Search Input Row
+                HorizontalLayout {
+                    spacing: 4px;
+
+                    // Toggle Replace Button
+                    Rectangle {
+                        width: 16px;
+                        height: 24px;
+                        Text {
+                            text: root.show_replace ? Icons.chevron_down : Icons.chevron_right;
+                            font-family: "codicon";
+                            color: AppTheme.current.text_normal;
+                            font-size: 14px;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+
+                        TouchArea {
+                            clicked => {
+                                root.show_replace = !root.show_replace;
+                            }
+                        }
+                    }
+
+                    // Search Input Box
+                    Rectangle {
+                        height: 24px;
+                        background: AppTheme.current.search_input_background;
+                        border-width: 1px;
+                        border-color: AppTheme.current.search_input_border;
+
+                        HorizontalLayout {
+                            padding-left: 4px;
+                            padding-right: 2px;
+
+                            SearchInput {
+                                placeholder-text: @tr("search.search_placeholder");
+                                text <=> root.search_query;
+                                horizontal-stretch: 1;
+                                accepted => {
+                                    root.perform_search();
+                                }
+                            }
+
+                            // Search Options
+                            HorizontalLayout {
+                                spacing: 2px;
+                                padding-top: 2px;
+                                padding-bottom: 2px;
+
+                                SearchOptionButton {
+                                    text: "Aa";
+                                }
+
+                                SearchOptionButton {
+                                    text: "ab";
+                                }
+
+                                SearchOptionButton {
+                                    text: ".*";
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Replace Input Row (Conditional)
+                if root.show_replace: HorizontalLayout {
+                    spacing: 4px;
+
+                    // Spacer for alignment
+                    Rectangle {
+                        width: 16px;
+                    }
+
+                    // Replace Input Box
+                    Rectangle {
+                        height: 24px;
+                        background: AppTheme.current.search_input_background;
+                        border-width: 1px;
+                        border-color: AppTheme.current.search_input_border;
+
+                        HorizontalLayout {
+                            padding-left: 4px;
+                            padding-right: 2px;
+
+                            SearchInput {
+                                placeholder-text: @tr("search.replace_placeholder");
+                                text <=> root.replace_text;
+                                horizontal-stretch: 1;
+                            }
+
+                            // Replace Actions
+                            HorizontalLayout {
+                                spacing: 2px;
+                                padding-top: 2px;
+                                padding-bottom: 2px;
+
+                                SearchOptionButton {
+                                    text: "AB";
+                                }
+                            }
+                        }
+                    }
+
+                    // Replace All Button
+                    Rectangle {
+                        width: 24px;
+                        height: 24px;
+
+                        TouchArea {
+                            clicked => {
+                                root.perform_replace_all();
+                            }
+                        }
+
+                        Text {
+                            text: "≡";
+                            color: AppTheme.current.text_normal;
+                            font-size: 16px;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+
+                // Details Toggle (Files to include/exclude)
+                Rectangle {
+                    height: 20px;
+                    HorizontalLayout {
+                        spacing: 4px;
+                        padding-left: 20px; // Align with input boxes
+
+                        Text {
+                            text: "...";
+                            color: AppTheme.current.text_normal;
+                            font-size: 12px;
+                            vertical-alignment: center;
+                        }
+
+                        TouchArea {
+                            clicked => {
+                                root.show_details = !root.show_details;
+                            }
+                        }
+                    }
+                }
+
+                // Advanced Options (Conditional)
+                if root.show_details: VerticalLayout {
+                    spacing: 6px;
+                    padding-left: 20px;
+
+                    // Files to Include
+                    VerticalLayout {
+                        Text {
+                            text: @tr("search.files_to_include_label");
+                            color: AppTheme.current.sidebar_header_foreground;
+                            font-size: 10px;
+                        }
+
+                        Rectangle {
+                            height: 24px;
+                            background: AppTheme.current.search_input_background;
+                            SearchInput {
+                                text <=> root.files_to_include;
+                                horizontal-stretch: 1;
+                            }
+                        }
+                    }
+
+                    // Files to Exclude
+                    VerticalLayout {
+                        Text {
+                            text: @tr("search.files_to_exclude_label");
+                            color: AppTheme.current.sidebar_header_foreground;
+                            font-size: 10px;
+                        }
+
+                        Rectangle {
+                            height: 24px;
+                            background: AppTheme.current.search_input_background;
+                            SearchInput {
+                                text <=> root.files_to_exclude;
+                                horizontal-stretch: 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Results Area
+        // Results Area
+        Rectangle {
+            vertical-stretch: 1;
+
+            if root.search_results.length == 0: VerticalLayout {
+                padding-top: 10px;
+                Text {
+                    text: root.search_query != "" ? @tr("search.no_results") : "";
+                    color: AppTheme.current.text_placeholder;
+                    font-size: 12px;
+                    horizontal-alignment: center;
+                }
+            }
+
+            if root.search_results.length > 0: ListView {
+                for file_result[file_idx] in root.search_results: VerticalLayout {
+                    spacing: 0px;
+
+                    // File Header
+                    Rectangle {
+                        height: 22px;
+                        background: file-header-touch.has-hover ? AppTheme.current.panel_background : transparent;
+
+                        file-header-touch := TouchArea {
+                            clicked => {
+                                root.toggle_search_result_expanded(file_idx);
+                            }
+                        }
+
+                        HorizontalLayout {
+                            padding-left: 5px;
+                            spacing: 5px;
+
+                            // Expand/Collapse icon
+                            Text {
+                                text: file_result.expanded ? "▾" : "▸";
+                                color: AppTheme.current.text_normal;
+                                font-size: 10px;
+                                width: 12px;
+                                vertical-alignment: center;
+                            }
+
+                            // File name
+                            Text {
+                                text: file_result.file_name;
+                                color: AppTheme.current.text_normal;
+                                font-size: 13px;
+                                font-weight: 600;
+                                vertical-alignment: center;
+                            }
+
+                            // File path (dimmed)
+                            Text {
+                                text: file_result.file_path;
+                                color: AppTheme.current.text_placeholder;
+                                font-size: 11px;
+                                vertical-alignment: center;
+                                overflow: elide;
+                            }
+
+                            // Match count badge
+                            Rectangle {
+                                width: 16px;
+                                height: 16px;
+                                border-radius: 8px;
+                                background: AppTheme.current.panel_background;
+                                y: 3px;
+                                Text {
+                                    text: file_result.matches.length;
+                                    color: AppTheme.current.text_normal;
+                                    font-size: 10px;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                    }
+
+                    // Matches list (visible only if expanded)
+                    if file_result.expanded: VerticalLayout {
+                        for match in file_result.matches: Rectangle {
+                            height: 22px;
+                            background: match-touch.has-hover ? AppTheme.current.panel_background : transparent;
+
+                            match-touch := TouchArea {
+                                clicked => {
+                                    root.open_file_at_line(file_result.file_path, match.line_number);
+                                }
+                            }
+
+                            HorizontalLayout {
+                                padding-left: 22px; // Indent matches
+                                spacing: 10px;
+
+                                // Line number
+                                Text {
+                                    text: match.line_number;
+                                    color: AppTheme.current.text_placeholder;
+                                    font-size: 12px;
+                                    width: 30px; // Fixed width for alignment
+                                    horizontal-alignment: right;
+                                    vertical-alignment: center;
+                                }
+
+                                // Line content
+                                Text {
+                                    text: match.line_content;
+                                    color: AppTheme.current.text_normal;
+                                    font-size: 12px;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

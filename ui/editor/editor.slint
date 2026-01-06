@@ -1,0 +1,247 @@
+import { ScrollView } from "std-widgets.slint";
+import { AppTheme } from "../misc/theme.slint";
+import { AppTheme } from "../misc/theme.slint";
+
+import { TextField, FilledButton, TextButton } from "@material";
+import { MarkdownBlock } from "./markdown_editor.slint";
+import { TextEditor } from "./text_editor.slint";
+import { BinaryEditor } from "./binary_editor.slint";
+import { MarkdownEditor, MarkdownBlock } from "./markdown_editor.slint";
+import { WelcomeEditor } from "./welcome_editor.slint";
+import { ToolEditor, EmojiCategory } from "./tool_editor.slint";
+import { ImageEditor } from "./image_editor.slint";
+
+export struct EditorTab {
+    name: string,
+    path: string,
+    content: string,
+    image_data: image,
+    is_modified: bool,
+    icon: string,
+    editor_type: string,
+}
+
+export component FileEditor inherits Rectangle {
+    in-out property <[EditorTab]> tabs;
+    in-out property <int> active_tab_index: 0;
+    in property <[MarkdownBlock]> markdown_blocks;
+    in property <int> focus_trigger;
+    in property <bool> save_trigger: false;
+    callback switch_tab(int);
+    callback close_tab(int);
+    callback save_file(string);
+    callback update_markdown_block(int, string);
+    callback set_markdown_editing(int, bool);
+
+    // Tool callbacks
+    callback tool_url_encode(string) -> string;
+    callback tool_url_decode(string) -> string;
+    callback tool_timestamp_to_date(string, string) -> string;
+    callback tool_date_to_timestamp(string, string) -> string;
+    callback tool_base64_encode(string) -> string;
+    callback tool_base64_decode(string) -> string;
+    callback get_current_timestamp() -> string;
+    callback get_current_timestamp_int() -> string;
+    callback get_current_timestamp_formatted() -> string;
+    callback copy_to_clipboard(string);
+    callback tool_calculate_hash(string, string) -> string;
+
+    // Image editor callbacks
+    callback image_editor_load_image();
+    callback image_editor_save_image(string, int, int, int, int, int, int, int, int, int);
+    callback image_editor_apply_basic_edit(string, int, int, int, int, int, int, int, int, int);
+    callback image_editor_apply_ai_edit(string, string);
+
+    in property <[EmojiCategory]> emoji_categories;
+
+    background: AppTheme.current.editor_background;
+
+    VerticalLayout {
+        // Tab bar
+        Rectangle {
+            height: 35px;
+            background: AppTheme.current.panel_background;
+
+            ScrollView {
+                viewport-width: root.tabs.length * 150px;
+
+                HorizontalLayout {
+                    alignment: start;
+                    padding: 0px;
+                    spacing: 0px;
+
+                    for tab[idx] in root.tabs: Rectangle {
+                        width: 150px;
+                        height: 35px;
+                        background: idx == root.active_tab_index ? AppTheme.current.tab_active_background : AppTheme.current.tab_inactive_background;
+                        border-width: 1px;
+                        border-color: AppTheme.current.tab_border;
+
+                        tab-touch := TouchArea {
+                            clicked => {
+                                root.switch_tab(idx);
+                            }
+                        }
+
+                        HorizontalLayout {
+                            padding-left: 10px;
+                            padding-right: 5px;
+                            spacing: 5px;
+
+                            Text {
+                                text: tab.icon;
+                                vertical-alignment: center;
+                                font-size: 14px;
+                                width: 20px;
+                            }
+
+                            Text {
+                                text: tab.name + (tab.is_modified ? " ●" : "");
+                                color: idx == root.active_tab_index ? AppTheme.current.tab_active_foreground : AppTheme.current.tab_inactive_foreground;
+                                vertical-alignment: center;
+                                font-size: 13px;
+                                horizontal-stretch: 1;
+                                overflow: elide;
+                            }
+
+                            // Close button
+                            Rectangle {
+                                width: 20px;
+                                height: 20px;
+                                background: close-touch.has-hover ? AppTheme.current.tab_close_hover_background : transparent;
+                                border-radius: 3px;
+
+                                close-touch := TouchArea {
+                                    clicked => {
+                                        root.close_tab(idx);
+                                    }
+                                }
+
+                                Text {
+                                    text: "×";
+                                    color: AppTheme.current.tab_close_icon_foreground;
+                                    font-size: 16px;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Editor content
+        if root.tabs.length > 0 && root.active_tab_index >= 0 && root.active_tab_index < root.tabs.length: Rectangle {
+            background: AppTheme.current.editor_background;
+
+            property <EditorTab> current_tab: root.tabs[root.active_tab_index];
+            Text {
+                text: current_tab.editor_type;
+                color: AppTheme.current.text_placeholder;
+                font-size: 14px;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            if current_tab.editor_type == "text": TextEditor {
+                content: current_tab.content;
+                focus_trigger: root.focus_trigger;
+                save_trigger: root.save_trigger;
+                save(content) => {
+                    root.save_file(content);
+                }
+            }
+
+            if current_tab.editor_type == "binary": BinaryEditor {
+                content: current_tab.content;
+            }
+
+            if current_tab.editor_type == "markdown": MarkdownEditor {
+                blocks: root.markdown_blocks;
+                content: current_tab.content;
+                save_trigger: root.save_trigger;
+                update_block(idx, content) => {
+                    root.update_markdown_block(idx, content);
+                }
+                set_editing(idx, editing) => {
+                    root.set_markdown_editing(idx, editing);
+                }
+                save(content) => {
+                    debug("Saving markdown file...", content);
+                    root.save_file(content);
+                }
+            }
+
+            if current_tab.editor_type == "welcome": WelcomeEditor { }
+
+            if current_tab.editor_type == "tool": ToolEditor {
+                tool_url_encode(s) => {
+                    root.tool_url_encode(s)
+                }
+                tool_url_decode(s) => {
+                    root.tool_url_decode(s)
+                }
+                tool_timestamp_to_date(s, unit) => {
+                    root.tool_timestamp_to_date(s, unit)
+                }
+                tool_date_to_timestamp(s, unit) => {
+                    root.tool_date_to_timestamp(s, unit)
+                }
+                tool_base64_encode(s) => {
+                    root.tool_base64_encode(s)
+                }
+                tool_base64_decode(s) => {
+                    root.tool_base64_decode(s)
+                }
+                get_current_timestamp() => {
+                    root.get_current_timestamp()
+                }
+                get_current_timestamp_int() => {
+                    root.get_current_timestamp_int()
+                }
+                get_current_timestamp_formatted() => {
+                    root.get_current_timestamp_formatted()
+                }
+                copy_to_clipboard(s) => {
+                    root.copy_to_clipboard(s)
+                }
+                tool_calculate_hash(s, algo) => {
+                    root.tool_calculate_hash(s, algo)
+                }
+                emoji_categories: root.emoji_categories;
+            }
+
+            if current_tab.editor_type == "image": ImageEditor {
+                image_path: current_tab.path;
+                image_data: current_tab.image_data;
+                load_image() => {
+                    root.image_editor_load_image()
+                }
+                save_image(path, scale, rotation, brightness, contrast, saturation, crop_x, crop_y, crop_width, crop_height) => {
+                    root.image_editor_save_image(path, scale, rotation, brightness, contrast, saturation, crop_x, crop_y, crop_width, crop_height)
+                }
+                apply_basic_edit(path, scale, rotation, brightness, contrast, saturation, crop_x, crop_y, crop_width, crop_height) => {
+                    root.image_editor_apply_basic_edit(path, scale, rotation, brightness, contrast, saturation, crop_x, crop_y, crop_width, crop_height)
+                }
+                apply_ai_edit(path, prompt) => {
+                    root.image_editor_apply_ai_edit(path, prompt)
+                }
+            }
+        }
+
+        // Empty state when no tabs
+        if root.tabs.length == 0: Rectangle {
+            background: AppTheme.current.editor_background;
+            VerticalLayout {
+                alignment: center;
+                Text {
+                    text: "没有打开的文件";
+                    color: AppTheme.current.text_placeholder;
+                    font-size: 14px;
+                    horizontal-alignment: center;
+                }
+            }
+        }
+    }
+}

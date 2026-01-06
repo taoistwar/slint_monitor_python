@@ -1,0 +1,255 @@
+import { TextEdit, ListView, ScrollView } from "std-widgets.slint";
+import { AppTheme } from "../misc/theme.slint";
+import { Icons } from "../misc/fonts.slint";
+
+export struct MarkdownBlock {
+    type: string,
+    content: string,
+    display_content: string, // Content without markdown markers for display
+    is_editing: bool,
+}
+
+export component MarkdownEditor inherits Rectangle {
+    in property <[MarkdownBlock]> blocks;
+    in property <string> content;  // 完整的文档内容
+    in property <bool> save_trigger: false;
+    callback update_block(int, string);
+    callback set_editing(int, bool);
+    callback save(string);
+
+    changed save_trigger => {
+        root.save(root.content);
+    }
+
+    background: AppTheme.current.editor_background;
+
+    ListView {
+        padding: 20px;
+        // spacing removed
+
+        for block[idx] in root.blocks: Rectangle {
+            background: transparent;
+
+            // Dynamic styling properties based on block type
+            property <length> block-font-size:
+                block.type == "header1" ? 28px :
+                block.type == "header2" ? 22px :
+                block.type == "header3" ? 18px :
+                15px;
+
+            property <color> block-color:
+                block.type == "header1" ? #4EC9B0 :
+                block.type == "header2" ? #CE9178 :
+                block.type == "header3" ? #DCDCAA :
+                AppTheme.current.text_normal;
+
+            VerticalLayout {
+                padding-bottom: 10px;
+
+                // Editing Mode
+                if block.is_editing: Rectangle {
+                    background: AppTheme.current.panel_background;
+                    border-radius: 6px;
+                    border-width: 1px;
+                    border-color: AppTheme.current.search_option_checked_background;
+
+                    // Auto-height calculation
+                    // Min height 100px, otherwise fit content + padding
+                    height: max(100px, dummy-text.height + 30px);
+
+                    // Hidden text for measuring height
+                    dummy-text := Text {
+                        text: block.content;
+                        font-size: block-font-size;
+                        width: parent.width - 24px; // Match TextEdit width
+                        wrap: word-wrap;
+                        visible: false;
+                    }
+
+                    VerticalLayout {
+                        padding: 8px;
+                        contentEdit := TextEdit {
+                            text: block.content;
+                            font-size: block-font-size;
+                            // color: block-color; // TextEdit might not support color property directly for text in all versions, let's try
+                            // If color doesn't work, it will just be default, which is acceptable.
+                            // But usually TextEdit uses default text color.
+                            // Let's stick to font-size for now to be safe, as TextEdit color support varies.
+                            // Actually, let's try to set it if possible, but standard TextEdit usually inherits or has specific property.
+                            // To be safe and avoid errors, I will omit color for TextEdit for now, or use a known property if I knew it.
+                            // I'll stick to font-size which is the most important for "consistency" of layout.
+
+                            width: parent.width - 24px;
+                            height: 100%; // Fill the Rectangle which is auto-sized
+                            edited => {
+                                root.update_block(idx, self.text);
+                            }
+                            changed has-focus => {
+                                if !self.has-focus {
+                                    root.update_block(idx, self.text);
+                                    root.set_editing(idx, false);
+                                }
+                            }
+                        }
+                    }
+
+                    // Done Button
+                    Rectangle {
+                        x: parent.width - 28px;
+                        y: 4px;
+                        width: 24px;
+                        height: 24px;
+                        background: AppTheme.current.search_option_checked_background;
+                        border-radius: 4px;
+
+                        TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => {
+                                root.set_editing(idx, false);
+                            }
+                        }
+
+                        Text {
+                            text: Icons.preview;
+                            color: AppTheme.current.search_option_checked_foreground;
+                            font-size: 14px;
+                            font-family: "codicon";
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+
+                // View Mode
+                if !block.is_editing: Rectangle {
+                    background: transparent;
+
+                    // Click to edit
+                    TouchArea {
+                        clicked => {
+                            root.set_editing(idx, true);
+                        }
+                    }
+
+                    VerticalLayout {
+                        // Header 1
+                        if block.type == "header1": VerticalLayout {
+                            spacing: 8px;
+                            Text {
+                                text: block.display_content;
+                                font-size: 28px;
+                                font-weight: 700;
+                                color: #4EC9B0; // VS Code-like teal
+                                wrap: word-wrap;
+                            }
+
+                            Rectangle {
+                                height: 1px;
+                                background: #333333;
+                                width: 100%;
+                            }
+
+                            Rectangle {
+                                height: 10px;
+                                background: transparent;
+                            } // Margin bottom
+                        }
+
+                        // Header 2
+                        if block.type == "header2": VerticalLayout {
+                            spacing: 6px;
+                            Rectangle {
+                                height: 10px;
+                                background: transparent;
+                            } // Margin top
+                            Text {
+                                text: block.display_content;
+                                font-size: 22px;
+                                font-weight: 600;
+                                color: #CE9178; // VS Code-like orange/brown
+                                wrap: word-wrap;
+                            }
+
+                            Rectangle {
+                                height: 5px;
+                                background: transparent;
+                            } // Margin bottom
+                        }
+
+                        // Header 3
+                        if block.type == "header3": VerticalLayout {
+                            spacing: 4px;
+                            Rectangle {
+                                height: 8px;
+                                background: transparent;
+                            } // Margin top
+                            Text {
+                                text: block.display_content;
+                                font-size: 18px;
+                                font-weight: 600;
+                                color: #DCDCAA; // VS Code-like yellow
+                                wrap: word-wrap;
+                            }
+                        }
+
+                        // Paragraph
+                        if block.type == "paragraph": Text {
+                            text: block.display_content;
+                            font-size: 15px;
+                            color: AppTheme.current.text_normal;
+                            wrap: word-wrap;
+                            vertical-alignment: center;
+                        }
+
+                        // List Item
+                        if block.type == "list_item": HorizontalLayout {
+                            alignment: start;
+                            spacing: 8px;
+
+                            // Bullet point
+                            Rectangle {
+                                width: 20px;
+                                background: transparent;
+                                Text {
+                                    text: "•";
+                                    color: #569CD6; // Blue bullet
+                                    font-size: 18px;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: top;
+                                }
+                            }
+
+                            // List content
+                            Text {
+                                text: block.display_content;
+                                font-size: 15px;
+                                color: AppTheme.current.text_normal;
+                                wrap: word-wrap;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        // Code Block
+                        if block.type == "code": Rectangle {
+                            background: #1E1E1E;
+                            border-radius: 6px;
+                            border-width: 1px;
+                            border-color: #333333;
+
+                            VerticalLayout {
+                                padding: 12px;
+                                Text {
+                                    text: block.content; // Code blocks keep raw content
+                                    font-family: "Consolas"; // Monospace
+                                    font-size: 13px;
+                                    color: #D4D4D4;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

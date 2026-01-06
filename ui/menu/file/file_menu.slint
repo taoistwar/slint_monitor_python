@@ -1,0 +1,355 @@
+// File menu dropdown popup
+import { AppTheme } from "../../misc/theme.slint";
+import { PreferencesMenuPopup } from "./preferences_menu.slint";
+import { ThemeMenuPopup } from "./theme_menu.slint";
+import { Icons } from "../../misc/fonts.slint";
+import { GlobalKeybindings } from "../../misc/global_keybindings.slint";
+
+export component FileMenuPopup inherits PopupWindow {
+    close-policy: close-on-click-outside;
+
+    callback new_text_file_clicked();
+    callback save_file_clicked();
+    callback close_file_clicked();
+    callback open_file_clicked();
+    callback open_image_clicked();
+    callback open_folder_clicked();
+    callback close_folder_clicked();
+    callback toggle_theme_clicked();
+    callback toggle_language_clicked();
+    callback open_command_palette_clicked();
+    callback open_keyboard_config();
+
+    x: 10px;
+    y: 30px;
+    width: 180px;
+    height: 176px;
+
+    Rectangle {
+        background: AppTheme.current.panel_background;
+        border-width: 1px;
+        border-color: AppTheme.current.divider;
+        drop-shadow-blur: 8px;
+        drop-shadow-color: #00000080;
+
+        VerticalLayout {
+            padding: 4px;
+            spacing: 2px;
+
+            // New Text File menu item
+            Rectangle {
+                height: 28px;
+                background: new-text-file-touch.has-hover ? AppTheme.current.search_option_checked_background : transparent;
+
+                new-text-file-touch := TouchArea {
+                    clicked => {
+                        root.new_text_file_clicked();
+                        root.close();
+                    }
+                }
+
+                HorizontalLayout {
+                    padding-left: 10px;
+                    spacing: 8px;
+                    Text {
+                        text: @tr("menu.new_text_file");
+                        color: AppTheme.current.text_normal;
+                        vertical-alignment: center;
+                        font-size: 13px;
+                        horizontal-stretch: 1;
+                    }
+                    Text {
+                        text: GlobalKeybindings.config.new_file;
+                        color: AppTheme.current.text_muted;
+                        vertical-alignment: center;
+                        font-size: 11px;
+                    }
+                    Rectangle { width: 20px; }
+                }
+            }
+
+            // Save menu item
+            Rectangle {
+                height: 28px;
+                background: save-file-touch.has-hover ? AppTheme.current.search_option_checked_background : transparent;
+
+                save-file-touch := TouchArea {
+                    clicked => {
+                        root.save_file_clicked();
+                        root.close();
+                    }
+                }
+
+                HorizontalLayout {
+                    padding-left: 10px;
+                    spacing: 8px;
+                    Text {
+                        text: @tr("menu.save");
+                        color: AppTheme.current.text_normal;
+                        vertical-alignment: center;
+                        font-size: 13px;
+                        horizontal-stretch: 1;
+                    }
+                    Text {
+                        text: GlobalKeybindings.config.save_file;
+                        color: AppTheme.current.text_muted;
+                        vertical-alignment: center;
+                        font-size: 11px;
+                    }
+                    Rectangle { width: 20px; }
+                }
+            }
+
+            // Close File menu item
+            Rectangle {
+                height: 28px;
+                background: close-file-touch.has-hover ? AppTheme.current.search_option_checked_background : transparent;
+
+                close-file-touch := TouchArea {
+                    clicked => {
+                        root.close_file_clicked();
+                        root.close();
+                    }
+                }
+
+                HorizontalLayout {
+                    padding-left: 10px;
+                    spacing: 8px;
+                    Text {
+                        text: @tr("menu.close_file");
+                        color: AppTheme.current.text_normal;
+                        vertical-alignment: center;
+                        font-size: 13px;
+                        horizontal-stretch: 1;
+                    }
+                    Text {
+                        text: GlobalKeybindings.config.close_file;
+                        color: AppTheme.current.text_muted;
+                        vertical-alignment: center;
+                        font-size: 11px;
+                    }
+                    Rectangle { width: 20px; }
+                }
+            }
+
+            // Open File menu item
+            Rectangle {
+                height: 28px;
+                background: open-file-touch.has-hover ? AppTheme.current.search_option_checked_background : transparent;
+
+                open-file-touch := TouchArea {
+                    clicked => {
+                        root.open_file_clicked();
+                        root.close();
+                    }
+                }
+
+                HorizontalLayout {
+                    padding-left: 10px;
+                    spacing: 8px;
+                    Text {
+                        text: @tr("menu.open_file");
+                        color: AppTheme.current.text_normal;
+                        vertical-alignment: center;
+                        font-size: 13px;
+                        horizontal-stretch: 1;
+                    }
+                    Text {
+                        text: GlobalKeybindings.config.open_file;
+                        color: AppTheme.current.text_muted;
+                        vertical-alignment: center;
+                        font-size: 11px;
+                    }
+                    Rectangle { width: 20px; }
+                }
+            }
+
+            // Open Image Editor menu item
+            Rectangle {
+                height: 28px;
+                background: open-image-touch.has-hover ? AppTheme.current.search_option_checked_background : transparent;
+
+                open-image-touch := TouchArea {
+                    clicked => {
+                        root.open_image_clicked();
+                        root.close();
+                    }
+                }
+
+                HorizontalLayout {
+                    padding-left: 10px;
+                    spacing: 8px;
+                    Text {
+                        text: @tr("menu.open_image_editor");
+                        color: AppTheme.current.text_normal;
+                        vertical-alignment: center;
+                        font-size: 13px;
+                        horizontal-stretch: 1;
+                    }
+                    Text {
+                        text: GlobalKeybindings.config.open_image_editor;
+                        color: AppTheme.current.text_muted;
+                        vertical-alignment: center;
+                        font-size: 11px;
+                    }
+                    Rectangle { width: 20px; }
+                }
+            }
+
+            // Open Folder menu item
+            Rectangle {
+                height: 28px;
+                background: open-folder-touch.has-hover ? AppTheme.current.search_option_checked_background : transparent;
+
+                open-folder-touch := TouchArea {
+                    clicked => {
+                        root.open_folder_clicked();
+                        root.close();
+                    }
+                }
+
+                HorizontalLayout {
+                    padding-left: 10px;
+                    spacing: 8px;
+                    Text {
+                        text: @tr("menu.open_folder");
+                        color: AppTheme.current.text_normal;
+                        vertical-alignment: center;
+                        font-size: 13px;
+                        horizontal-stretch: 1;
+                    }
+                    Text {
+                        text: GlobalKeybindings.config.open_folder;
+                        color: AppTheme.current.text_muted;
+                        vertical-alignment: center;
+                        font-size: 11px;
+                    }
+                    Rectangle { width: 20px; }
+                }
+            }
+
+            // Close Folder menu item
+            Rectangle {
+                height: 28px;
+                background: close-folder-touch.has-hover ? AppTheme.current.search_option_checked_background : transparent;
+
+                close-folder-touch := TouchArea {
+                    clicked => {
+                        root.close_folder_clicked();
+                        root.close();
+                    }
+                }
+
+                HorizontalLayout {
+                    padding-left: 10px;
+                    spacing: 8px;
+                    Text {
+                        text: @tr("menu.close_folder");
+                        color: AppTheme.current.text_normal;
+                        vertical-alignment: center;
+                        font-size: 13px;
+                        horizontal-stretch: 1;
+                    }
+                    Text {
+                        text: GlobalKeybindings.config.close_folder;
+                        color: AppTheme.current.text_muted;
+                        vertical-alignment: center;
+                        font-size: 11px;
+                    }
+                    Rectangle { width: 20px; }
+                }
+            }
+
+            // Open command_palette menu item
+            Rectangle {
+                height: 28px;
+                background: open-command-palette-touch.has-hover ? AppTheme.current.search_option_checked_background : transparent;
+
+                open-command-palette-touch := TouchArea {
+                    clicked => {
+                        root.open_command_palette_clicked();
+                        root.close();
+                    }
+                }
+
+                HorizontalLayout {
+                    padding-left: 10px;
+                    spacing: 8px;
+                    Text {
+                        text: @tr("menu.open_command_palette");
+                        color: AppTheme.current.text_normal;
+                        vertical-alignment: center;
+                        font-size: 13px;
+                        horizontal-stretch: 1;
+                    }
+                    Text {
+                        text: GlobalKeybindings.config.open_command_palette;
+                        color: AppTheme.current.text_muted;
+                        vertical-alignment: center;
+                        font-size: 11px;
+                    }
+                    Rectangle { width: 20px; }
+                }
+            }
+
+            // Preferences menu item with arrow
+            preferences-menu-item := Rectangle {
+                height: 28px;
+                background: preferences-touch.has-hover ? AppTheme.current.search_option_checked_background : transparent;
+
+                preferences-touch := TouchArea {
+                    moved => {
+                        preferences-submenu.show();
+                    }
+                    clicked => {
+                        preferences-submenu.show();
+                    }
+                }
+
+                HorizontalLayout {
+                    padding-left: 10px;
+                    spacing: 8px;
+
+                    Text {
+                        text: @tr("menu.preferences");
+                        color: AppTheme.current.text_normal;
+                        vertical-alignment: center;
+                        font-size: 13px;
+                        horizontal-stretch: 1;
+                    }
+
+                    Text {
+                        text: Icons.chevron_right;
+                        font-family: "codicon";
+                        color: AppTheme.current.text_muted;
+                        vertical-alignment: center;
+                        horizontal-alignment: center;
+                        font-size: 10px;
+                        width: 20px;
+                    }
+                }
+            }
+
+
+        }
+    }
+
+    // Preferences submenu
+    preferences-submenu := PreferencesMenuPopup {
+        x: root.width - 2px;
+        y: preferences-menu-item.y;
+
+        toggle_theme_clicked => {
+            debug("toggle_theme_clicked, FileMenu");
+            root.toggle_theme_clicked();
+        }
+        toggle_language_clicked => {
+            debug("toggle_language_clicked, FileMenu");
+            root.toggle_language_clicked();
+        }
+        open_keyboard_config_clicked => {
+            debug("open_keyboard_config_clicked, FileMenu");
+            root.open_keyboard_config();
+        }
+    }
+}

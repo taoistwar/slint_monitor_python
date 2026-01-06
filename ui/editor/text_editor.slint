@@ -1,0 +1,42 @@
+import { TextEdit } from "std-widgets.slint";
+import { FilledButton } from "../../material-1.0/material.slint";
+import { AppTheme } from "../misc/theme.slint";
+
+export component TextEditor inherits Rectangle {
+    in property <string> content;
+    in property <int> focus_trigger;
+    in property <bool> save_trigger: false;
+    callback save(string);
+
+    changed focus_trigger => {
+        editor.focus();
+    }
+
+    changed save_trigger => {
+        root.save(editor.text);
+    }
+
+    background: AppTheme.current.editor_background;
+
+    VerticalLayout {
+        padding: 10px;
+        spacing: 10px;
+
+        editor := TextEdit {
+            text: root.content;
+            font-size: 14px;
+            width: 100%;
+            height: 100%;
+        }
+
+        HorizontalLayout {
+            alignment: end;
+            FilledButton {
+                text: "Save";
+                clicked => {
+                    root.save(editor.text);
+                }
+            }
+        }
+    }
+}

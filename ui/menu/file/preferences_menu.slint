@@ -1,0 +1,141 @@
+// File menu dropdown popup
+import { AppTheme } from "../../misc/theme.slint";
+import { ThemeMenuPopup } from "./theme_menu.slint";
+import { Icons } from "../../misc/fonts.slint";
+import { GlobalKeybindings } from "../../misc/global_keybindings.slint";
+
+// Preferences submenu popup
+export component PreferencesMenuPopup inherits PopupWindow {
+    close-policy: close-on-click-outside;
+
+    callback toggle_theme_clicked();
+    callback toggle_language_clicked();
+    callback open_keyboard_config_clicked();
+
+    // Position will be set by parent
+    width: 180px;
+    height: 30px;
+
+    Rectangle {
+        background: AppTheme.current.panel_background;
+        border-width: 1px;
+        border-color: AppTheme.current.divider;
+        drop-shadow-blur: 8px;
+        drop-shadow-color: #00000080;
+
+        VerticalLayout {
+            padding: 4px;
+            spacing: 2px;
+
+            // Theme menu item
+            theme-menu-item := Rectangle {
+                height: 28px;
+                background: theme-touch.has-hover ? AppTheme.current.search_option_checked_background : transparent;
+
+                theme-touch := TouchArea {
+                    clicked => {
+                        theme-submenu.show();
+                    }
+                }
+
+                HorizontalLayout {
+                    padding-left: 10px;
+                    spacing: 8px;
+
+                    Text {
+                        text: @tr("menu.themes");
+                        color: AppTheme.current.text_normal;
+                        vertical-alignment: center;
+                        font-size: 13px;
+                        horizontal-stretch: 1;
+                    }
+                    Text {
+                        text: GlobalKeybindings.config.toggle_theme;
+                        color: AppTheme.current.text_muted;
+                        vertical-alignment: center;
+                        font-size: 11px;
+                    }
+                    Text {
+                        text: Icons.chevron_right;
+                        font-family: "codicon";
+                        color: AppTheme.current.text_muted;
+                        vertical-alignment: center;
+                        horizontal-alignment: center;
+                        font-size: 10px;
+                        width: 20px;
+                    }
+                }
+            }
+
+            // Language menu item
+            language-menu-item := Rectangle {
+                height: 28px;
+                background: language-touch.has-hover ? AppTheme.current.search_option_checked_background : transparent;
+
+                language-touch := TouchArea {
+                    clicked => {
+                        root.toggle_language_clicked();
+                        root.close();
+                    }
+                }
+
+                HorizontalLayout {
+                    padding-left: 10px;
+                    spacing: 8px;
+                    Text {
+                        text: @tr("menu.languages");
+                        color: AppTheme.current.text_normal;
+                        vertical-alignment: center;
+                        font-size: 13px;
+                        horizontal-stretch: 1;
+                    }
+                    Text {
+                        text: GlobalKeybindings.config.toggle_language;
+                        color: AppTheme.current.text_muted;
+                        vertical-alignment: center;
+                        font-size: 11px;
+                    }
+                    Rectangle { width: 20px; }
+                }
+            }
+
+            // Keyboard shortcuts menu item
+            keyboard-menu-item := Rectangle {
+                height: 28px;
+                background: keyboard-touch.has-hover ? AppTheme.current.search_option_checked_background : transparent;
+
+                keyboard-touch := TouchArea {
+                    clicked => {
+                        root.open_keyboard_config_clicked();
+                    }
+                }
+
+                HorizontalLayout {
+                    padding-left: 10px;
+                    spacing: 8px;
+                    Text {
+                        text: "自定义快捷键";
+                        color: AppTheme.current.text_normal;
+                        vertical-alignment: center;
+                        font-size: 13px;
+                        horizontal-stretch: 1;
+                    }
+                    Rectangle { width: 20px; }
+                }
+            }
+        }
+    }
+
+    // Theme submenu
+    theme-submenu := ThemeMenuPopup {
+        x: theme-menu-item.x + root.width;
+        y: theme-menu-item.y;
+
+        toggle_theme_clicked => {
+            debug("toggle_theme_clicked, PreferencesMenuPopup");
+            root.toggle_theme_clicked();
+            // theme-submenu.close();
+            // root.close();
+        }
+    }
+}

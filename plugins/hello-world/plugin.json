@@ -1,0 +1,22 @@
+{
+  "id": "sample.hello-world",
+  "version": "0.0.1",
+  "name": "Hello World",
+  "main": "main.py",
+  "contributes": {
+    "commands": [
+      {
+        "command": "hello.world",
+        "title": "Hello World"
+      },
+      {
+        "command": "hello.showNotifications",
+        "title": "Show All Test Notification Types"
+      },
+      {
+        "command": "hello.showStatusMessage",
+        "title": "Show A Test Status Bar Message"
+      }
+    ]
+  }
+}

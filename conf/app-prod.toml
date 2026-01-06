@@ -1,0 +1,4 @@
+[ldap]
+# LDAP服务器配置
+server = "ldap://114.251.97.18:60093"
+user_dn = "uid={},cn=eng,dc=cloudplayer-int,dc=haima,dc=me"

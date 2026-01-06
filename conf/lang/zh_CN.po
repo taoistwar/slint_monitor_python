@@ -1,0 +1,500 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Slint Monitor\n"
+"POT-Creation-Date: 2025-12-12 00:00+0000\n"
+"PO-Revision-Date: 2025-12-12 00:00+0000\n"
+"Last-Translator: Ning Guanyi <taoistwar@gmail.com>\n"
+"Language-Team: Chinese (simplified) <taoistwar@gmail.com>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+"Language: zh_CN\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: editor/welcome_editor.slint:17
+msgctxt "WelcomeEditor"
+msgid "welcome.title"
+msgstr "欢迎使用 Slint Monitor"
+
+#: editor/welcome_editor.slint:24
+msgctxt "WelcomeEditor"
+msgid "welcome.subtitle"
+msgstr "一个现代化的代码编辑和监控工具"
+
+#: editor/welcome_editor.slint:35
+msgctxt "WelcomeEditor"
+msgid "welcome.quick_start"
+msgstr "快速开始"
+
+#: editor/welcome_editor.slint:57
+msgctxt "WelcomeEditor"
+msgid "welcome.open_folder"
+msgstr "打开文件夹"
+
+#: editor/welcome_editor.slint:63
+msgctxt "WelcomeEditor"
+msgid "welcome.open_folder_desc"
+msgstr "使用 File → Open Folder 打开一个项目文件夹"
+
+#: editor/welcome_editor.slint:84
+msgctxt "WelcomeEditor"
+msgid "welcome.new_file"
+msgstr "新建文件"
+
+#: editor/welcome_editor.slint:90
+msgctxt "WelcomeEditor"
+msgid "welcome.new_file_desc"
+msgstr "使用 File → New Text File 创建新文件"
+
+#: editor/welcome_editor.slint:111
+msgctxt "WelcomeEditor"
+msgid "welcome.save_file"
+msgstr "保存文件"
+
+#: editor/welcome_editor.slint:117
+msgctxt "WelcomeEditor"
+msgid "welcome.save_file_desc"
+msgstr "使用 File → Save 或编辑器中的保存按钮"
+
+#: editor/welcome_editor.slint:132
+msgctxt "WelcomeEditor"
+msgid "welcome.features"
+msgstr "主要功能"
+
+#: editor/welcome_editor.slint:142
+msgctxt "WelcomeEditor"
+msgid "welcome.feature_file_browser"
+msgstr "文件浏览器：浏览和管理项目文件"
+
+#: editor/welcome_editor.slint:148
+msgctxt "WelcomeEditor"
+msgid "welcome.feature_multi_tabs"
+msgstr "多标签编辑：同时打开和编辑多个文件"
+
+#: editor/welcome_editor.slint:154
+msgctxt "WelcomeEditor"
+msgid "welcome.feature_markdown"
+msgstr "Markdown 支持：内置 Markdown 编辑和预览"
+
+#: editor/welcome_editor.slint:160
+msgctxt "WelcomeEditor"
+msgid "welcome.feature_search_replace"
+msgstr "搜索和替换：在整个项目中搜索和替换文本"
+
+#: editor/welcome_editor.slint:166
+msgctxt "WelcomeEditor"
+msgid "welcome.feature_binary_viewer"
+msgstr "二进制查看器：查看二进制文件的十六进制内容"
+
+#: editor/welcome_editor.slint:178
+msgctxt "WelcomeEditor"
+msgid "welcome.tips"
+msgstr "小技巧"
+
+#: editor/welcome_editor.slint:188
+msgctxt "WelcomeEditor"
+msgid "welcome.tip_activity_bar"
+msgstr "使用左侧活动栏切换文件浏览器和搜索视图"
+
+#: editor/welcome_editor.slint:194
+msgctxt "WelcomeEditor"
+msgid "welcome.tip_sidebar_resize"
+msgstr "拖动分隔线可以调整侧边栏宽度"
+
+#: editor/welcome_editor.slint:200
+msgctxt "WelcomeEditor"
+msgid "welcome.tip_status_bar"
+msgstr "状态栏显示当前文件的语言模式"
+
+#: editor/welcome_editor.slint:214
+msgctxt "WelcomeEditor"
+msgid "welcome.footer"
+msgstr "感谢使用 Slint Monitor！"
+
+#: menu/file/file_menu.slint:48
+msgctxt "FileMenuPopup"
+msgid "menu.new_text_file"
+msgstr "新建文本文件"
+
+#: menu/file/file_menu.slint:83
+msgctxt "FileMenuPopup"
+msgid "menu.save"
+msgstr "保存"
+
+#: menu/file/file_menu.slint:115
+msgctxt "FileMenuPopup"
+msgid "menu.open_file"
+msgstr "打开文件"
+
+#: menu/file/file_menu.slint:115
+msgctxt "FileMenuPopup"
+msgid "menu.open_image_editor"
+msgstr "打开图片编辑器"
+
+
+#: menu/file/file_menu.slint:147
+msgctxt "FileMenuPopup"
+msgid "menu.open_folder"
+msgstr "打开文件夹"
+
+#: menu/file/file_menu.slint:197
+msgctxt "FileMenuPopup"
+msgid "menu.close_folder"
+msgstr "关闭文件夹"
+
+#: menu/file/file_menu.slint:117
+msgctxt "FileMenuPopup"
+msgid "menu.close_file"
+msgstr "关闭文件"
+
+#: menu/file/file_menu.slint:179
+msgctxt "FileMenuPopup"
+msgid "menu.open_command_palette"
+msgstr "打开命令面板"
+
+#: menu/file/file_menu.slint:214
+msgctxt "FileMenuPopup"
+msgid "menu.preferences"
+msgstr "首选项"
+
+#: menu/file/preferences_menu.slint:43
+msgctxt "PreferencesMenuPopup"
+msgid "menu.themes"
+msgstr "主题"
+
+#: menu/file/preferences_menu.slint:74
+msgctxt "PreferencesMenuPopup"
+msgid "menu.languages"
+msgstr "语言"
+
+#: menu/file/theme_menu.slint:40
+msgctxt "ThemeMenuPopup"
+msgid "menu.toggle_theme"
+msgstr "切换主题"
+
+#: menu/menu.slint:44
+msgctxt "MenuBar"
+msgid "menu.file"
+msgstr "文件"
+
+#: menu/menu.slint:53
+msgctxt "MenuBar"
+msgid "menu.edit"
+msgstr "编辑"
+
+#: menu/menu.slint:60
+msgctxt "MenuBar"
+msgid "menu.selection"
+msgstr "选择"
+
+#: menu/menu.slint:67
+msgctxt "MenuBar"
+msgid "menu.view"
+msgstr "视图"
+
+#: menu/menu.slint:74
+msgctxt "MenuBar"
+msgid "menu.go"
+msgstr "转到"
+
+#: menu/menu.slint:81
+msgctxt "MenuBar"
+msgid "menu.run"
+msgstr "运行"
+
+#: menu/menu.slint:88
+msgctxt "MenuBar"
+msgid "menu.terminal"
+msgstr "终端"
+
+#: menu/menu.slint:107
+msgctxt "MenuBar"
+msgid "menu.help"
+msgstr "帮助"
+
+#: misc/about_dialog.slint:39
+msgctxt "AboutDialog"
+msgid "about.version"
+msgstr "版本 1.0.0"
+
+#: misc/about_dialog.slint:46
+msgctxt "AboutDialog"
+msgid "about.description"
+msgstr "一个基于 Slint UI 框架的现代化代码编辑器"
+
+#: misc/about_dialog.slint:54
+msgctxt "AboutDialog"
+msgid "about.copyright"
+msgstr "© 2025 Slint Monitor"
+
+#: misc/about_dialog.slint:69
+msgctxt "AboutDialog"
+msgid "about.tech_stack"
+msgstr "技术栈"
+
+#: misc/about_dialog.slint:76
+msgctxt "AboutDialog"
+msgid "about.slint_ui"
+msgstr "Slint UI Framework"
+
+#: misc/about_dialog.slint:82
+msgctxt "AboutDialog"
+msgid "about.python"
+msgstr "Python"
+
+#: misc/about_dialog.slint:88
+msgctxt "AboutDialog"
+msgid "about.material_design"
+msgstr "Material Design Components"
+
+#: misc/command_palette.slint:13
+msgctxt "CommandPalette"
+msgid "command_palette.placeholder"
+msgstr "输入命令进行搜索"
+
+#: sidebar/explorer/opened_explorer_panel.slint:160
+msgctxt "OpenExplorerPanel"
+msgid "sidebar.no_open_folder"
+msgstr "没有打开的文件夹"
+
+#: sidebar/explorer/opened_explorer_panel.slint:167
+msgctxt "OpenExplorerPanel"
+msgid "sidebar.no_open_folder_desc"
+msgstr "您还没有打开文件夹。"
+
+#: sidebar/explorer/opened_explorer_panel.slint:186
+msgctxt "OpenExplorerPanel"
+msgid "sidebar.open_folder"
+msgstr "打开文件夹"
+
+#: sidebar/search/search_sidebar.slint:150
+msgctxt "SearchSideBar"
+msgid "search.search_placeholder"
+msgstr "搜索"
+
+#: sidebar/search/search_sidebar.slint:201
+msgctxt "SearchSideBar"
+msgid "search.replace_placeholder"
+msgstr "替换"
+
+#: sidebar/search/search_sidebar.slint:270
+msgctxt "SearchSideBar"
+msgid "search.files_to_include_label"
+msgstr "包含的文件"
+
+#: sidebar/search/search_sidebar.slint:288
+msgctxt "SearchSideBar"
+msgid "search.files_to_exclude_label"
+msgstr "排除的文件"
+
+#: sidebar/search/search_sidebar.slint:314
+msgctxt "SearchSideBar"
+msgid "search.no_results"
+msgstr "未找到结果"
+
+#: menu/help_menu.slint:40
+msgctxt "HelpMenuPopup"
+msgid "menu.about"
+msgstr "关于"
+
+#: menu/help_menu.slint:63
+msgctxt "HelpMenuPopup"
+msgid "menu.welcome"
+msgstr "欢迎"
+
+#: sidebar/explorer/explorer_sidebar.slint:40
+msgctxt "ExplorerSideBar"
+msgid "sidebar.explorer_title"
+msgstr "文件资源管理器"
+
+#: sidebar/explorer/opened_editors_panel.slint:50
+msgctxt "OpenEditorsPanel"
+msgid "sidebar.open_editors_title"
+msgstr "已打开的编辑器"
+
+#: sidebar/explorer/opened_explorer_panel.slint:52
+msgctxt "OpenExplorerPanel"
+msgid "sidebar.explorer_panel_title"
+msgstr "资源管理器"
+
+#: sidebar/search/search_sidebar.slint:98
+msgctxt "SearchSideBar"
+msgid "sidebar.search_title"
+msgstr "搜索"
+
+
+#: ui/editor/tool_editor.slint:52
+msgctxt "ToolEditor"
+msgid "URL Encode"
+msgstr "URL 编码"
+
+#: ui/editor/tool_editor.slint:71
+msgctxt "ToolEditor"
+msgid "Timestamp"
+msgstr "时间戳"
+
+#: ui/editor/tool_editor.slint:89
+msgctxt "ToolEditor"
+msgid "Base64"
+msgstr "Base64"
+
+#: ui/editor/tool_editor.slint:107
+msgctxt "ToolEditor"
+msgid "Input:"
+msgstr "输入："
+
+#: ui/editor/tool_editor.slint:121
+msgctxt "ToolEditor"
+msgid "Encode"
+msgstr "编码"
+
+#: ui/editor/tool_editor.slint:130
+msgctxt "ToolEditor"
+msgid "Decode"
+msgstr "解码"
+
+#: ui/editor/tool_editor.slint:140
+msgctxt "ToolEditor"
+msgid "Output:"
+msgstr "输出："
+
+#: ui/editor/tool_editor.slint:161
+msgctxt "ToolEditor"
+msgid "Current Time: "
+msgstr "当前时间："
+
+#: ui/editor/tool_editor.slint:168
+msgctxt "ToolEditor"
+msgid "Refresh"
+msgstr "刷新"
+
+#: ui/editor/tool_editor.slint:184
+msgctxt "ToolEditor"
+msgid "Timestamp to Date:"
+msgstr "时间戳转日期："
+
+#: ui/editor/tool_editor.slint:192
+msgctxt "ToolEditor"
+msgid "Enter timestamp (e.g. 1609459200)"
+msgstr "输入时间戳 (如 1609459200)"
+
+#: ui/editor/tool_editor.slint:198
+msgctxt "ToolEditor"
+msgid "Convert"
+msgstr "转换"
+
+#: ui/editor/tool_editor.slint:206
+msgctxt "ToolEditor"
+msgid "Result: "
+msgstr "结果："
+
+#: ui/editor/tool_editor.slint:72
+msgctxt "ToolEditor"
+msgid "Emoji"
+msgstr "表情符号"
+
+#: ui/editor/tool_editor.slint:366
+msgctxt "ToolEditor"
+msgid "Tip: Click symbol to copy to clipboard"
+msgstr "提示：点击符号即可复制到剪贴板"
+
+#: ui/editor/tool_editor.slint:127
+msgctxt "ToolEditor"
+msgid "Signature"
+msgstr "签名工具"
+
+#: ui/editor/tool_editor.slint:429
+msgctxt "ToolEditor"
+msgid "Algorithm:"
+msgstr "算法："
+
+#: ui/editor/tool_editor.slint:456
+msgctxt "ToolEditor"
+msgid "Calculate"
+msgstr "计算"
+
+
+#: ui/editor/tool_editor.slint:456
+msgctxt "ToolEditor"
+msgid "Copy"
+msgstr "复制"
+
+
+msgctxt "ToolEditor"
+msgid "Unix Timestamp -> Date"
+msgstr "Unix时间戳 → 时间"
+
+msgctxt "ToolEditor"
+msgid "Date -> Unix Timestamp"
+msgstr "时间 → Unix时间戳"
+
+msgctxt "ToolEditor"
+msgid "Unit"
+msgstr "单位"
+
+msgctxt "ToolEditor"
+msgid "Date (YYYY-MM-DD HH:MM:SS)"
+msgstr "时间 (YYYY-MM-DD HH:MM:SS)"
+
+msgctxt "ToolEditor"
+msgid "Seconds (s)"
+msgstr "秒 (s)"
+
+msgctxt "ToolEditor"
+msgid "Milliseconds (ms)"
+msgstr "毫秒 (ms)"
+
+msgctxt "ToolEditor"
+msgid "Current Timestamp:"
+msgstr "当前时间戳:"
+
+msgctxt "ToolEditor"
+msgid "Formatted Time:"
+msgstr "格式化时间:"
+
+msgctxt "ToolEditor"
+msgid "Current Time"
+msgstr "当前时间"
+
+msgctxt "ImageEditor"
+msgid "Reset"
+msgstr "重置"
+
+msgctxt "ImageEditor"
+msgid "Rotation"
+msgstr "旋转"
+
+msgctxt "ImageEditor"
+msgid "Scale"
+msgstr "缩放"
+
+msgctxt "ImageEditor"
+msgid "Brightness"
+msgstr "亮度"
+
+msgctxt "ImageEditor"
+msgid "Contrast"
+msgstr "对比度"
+
+msgctxt "ImageEditor"
+msgid "Saturation"
+msgstr "饱和度"
+
+msgctxt "ImageEditor"
+msgid "No image loaded"
+msgstr "未加载图片"
+
+
+msgctxt "ImageEditor"
+msgid "cancel crop"
+msgstr "取消裁切"
+
+msgctxt "ImageEditor"
+msgid "apply crop"
+msgstr "应用裁切"
+
+
+msgctxt "ImageEditor"
+msgid "enable crop"
+msgstr "开启裁切"

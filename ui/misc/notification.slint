@@ -1,0 +1,164 @@
+import { ScrollView } from "std-widgets.slint";
+import { AppTheme } from "./theme.slint";
+import { Icons } from "./fonts.slint";
+
+export enum NotificationType {
+    info,
+    warning,
+    error,
+    success,
+}
+
+export struct NotificationItem {
+    id: int,
+    message: string,
+    notification_type: NotificationType,
+    timestamp: int,
+}
+
+export component Notification inherits Rectangle {
+    in property <NotificationItem> item;
+    callback close_clicked();
+
+    height: 60px;
+    border-radius: 4px;
+    background: AppTheme.current.panel_background;
+    border-width: 1px;
+    border-color: AppTheme.current.divider;
+
+    function get-icon() -> string {
+        if (item.notification_type == NotificationType.info) {
+            return Icons.info;
+        } else if (item.notification_type == NotificationType.warning) {
+            return Icons.warning;
+        } else if (item.notification_type == NotificationType.error) {
+            return Icons.error;
+        } else if (item.notification_type == NotificationType.success) {
+            return Icons.check;
+        }
+        return Icons.info;
+    }
+    HorizontalLayout {
+        padding: 10px;
+        Text {
+            text: root.get-icon();
+            font-family: "codicon";
+            font-size: 16px;
+            width: 20px;
+        }
+
+        Text {
+            text: item.message;
+            color: AppTheme.current.text_normal;
+            font-size: 13px;
+        }
+
+        Rectangle {
+            width: 24px;
+            height: 22px;
+            background: close-notification-touch.has-hover ? AppTheme.current.splitter_background : transparent;
+            border-radius: 3px;
+
+            close-notification-touch := TouchArea {
+                mouse-cursor: pointer;
+                clicked => {
+                    root.close_clicked();
+                }
+            }
+
+            Text {
+                text: Icons.close;
+                font-family: "codicon";
+                color: AppTheme.current.text_normal;
+                vertical-alignment: center;
+                horizontal-alignment: center;
+                font-size: 12px;
+            }
+        }
+    }
+}
+
+export component NotificationPanel inherits Rectangle {
+    in-out property <[NotificationItem]> notifications: [];
+    callback close_notification(int);
+    callback close_panel();
+
+    background: AppTheme.current.panel_background;
+    border-width: 1px;
+    border-color: AppTheme.current.divider;
+    border-radius: 4px;
+
+    VerticalLayout {
+        HorizontalLayout {
+            width: root.width;
+            height: 30px;
+            padding-left: 10px;
+            padding-right: 5px;
+            Text {
+                text: "Notifications";
+                y: 10px;
+                color: AppTheme.current.text_normal;
+                font-size: 12px;
+                font-weight: 700;
+            }
+
+            Rectangle {
+                width: 20px;
+                Text {
+                    text: Icons.chevron_down;
+                    font-family: "codicon";
+                    font-size: 12px;
+                    color: AppTheme.current.text_normal;
+                }
+
+                TouchArea {
+                    mouse-cursor: pointer;
+                    width: 20px;
+                    height: 20px;
+                    clicked => {
+                        root.close_panel();
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            height: 1px;
+            width: root.width;
+            background: AppTheme.current.divider;
+        }
+
+        if (root.notifications.length == 0): HorizontalLayout {
+            padding-top: 10px;
+            padding-bottom: 10px;
+            height: 40px;
+            alignment: center;
+            Text {
+                text: "No notifications";
+                color: AppTheme.current.text_normal;
+                font-size: 12px;
+            }
+        }
+
+        if (root.notifications.length > 0): ScrollView {
+            width: root.width;
+            height: root.height - 30px;
+            viewport-height: root.notifications.length * 70px + 20px;
+
+            content := Rectangle {
+                width: root.width;
+                height: max(root.height, root.notifications.length * 70px + 20px);
+
+                for notification[index] in notifications: Notification {
+                    item: notification;
+                    y: 25px + index * 70px;
+                    x: 10px;
+                    width: root.width - 20px;
+                    close_clicked => {
+                        root.close_notification(notification.id);
+                    }
+                }
+            }
+        }
+    }
+}

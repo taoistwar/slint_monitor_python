@@ -1,0 +1,29 @@
+export struct KeybindingsConfig {
+    new_file: string,
+    open_file: string,
+    save_file: string,
+    close_file: string,
+    open_folder: string,
+    close_folder: string,
+    toggle_theme: string,
+    toggle_language: string,
+    open_command_palette: string,
+    open_tools: string,
+    open_image_editor: string,
+}
+
+export global GlobalKeybindings {
+    in-out property <KeybindingsConfig> config: {
+        new_file: "Ctrl+N",
+        open_file: "Ctrl+O",
+        save_file: "Ctrl+S",
+        close_file: "Ctrl+W",
+        open_folder: "Ctrl+Shift+O",
+        close_folder: "Ctrl+Shift+F",
+        toggle_theme: "Ctrl+K Ctrl+T",
+        toggle_language: "Ctrl+K Ctrl+L",
+        open_command_palette: "Ctrl+Shift+P",
+        open_tools: "Ctrl+Shift+T",
+        open_image_editor: "Ctrl+Shift+I",
+    };
+}

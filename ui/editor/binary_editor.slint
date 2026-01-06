@@ -1,0 +1,27 @@
+import { ScrollView } from "std-widgets.slint";
+import { AppTheme } from "../misc/theme.slint";
+export component BinaryEditor inherits Rectangle {
+    in property <string> content;
+
+    background: AppTheme.current.editor_background;
+
+    VerticalLayout {
+        padding: 10px;
+        spacing: 10px;
+
+        Text {
+            text: "Binary File (Read-Only)";
+            color: AppTheme.current.text_placeholder;
+            font-size: 12px;
+        }
+
+        ScrollView {
+            Text {
+                text: root.content;
+                font-size: 12px;
+                font-family: "monospace";
+                color: AppTheme.current.text_normal;
+            }
+        }
+    }
+}

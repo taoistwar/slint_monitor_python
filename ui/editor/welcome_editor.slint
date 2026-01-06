@@ -1,0 +1,221 @@
+import { ScrollView } from "std-widgets.slint";
+import { AppTheme } from "../misc/theme.slint";
+
+export component WelcomeEditor inherits Rectangle {
+    background: AppTheme.current.editor_background;
+
+    ScrollView {
+        VerticalLayout {
+            padding: 40px;
+            spacing: 30px;
+
+            // Header
+            VerticalLayout {
+                spacing: 10px;
+
+                Text {
+                    text: @tr("welcome.title");
+                    font-size: 32px;
+                    font-weight: 700;
+                    color: AppTheme.current.text_normal;
+                }
+
+                Text {
+                    text: @tr("welcome.subtitle");
+                    font-size: 16px;
+                    color: AppTheme.current.text_muted;
+                }
+            }
+
+            // Quick start section
+            VerticalLayout {
+                spacing: 15px;
+
+                Text {
+                    text: @tr("welcome.quick_start");
+                    font-size: 20px;
+                    font-weight: 600;
+                    color: AppTheme.current.text_normal;
+                }
+
+                VerticalLayout {
+                    spacing: 10px;
+
+                    HorizontalLayout {
+                        spacing: 10px;
+
+                        Text {
+                            text: "📁";
+                            font-size: 16px;
+                            width: 30px;
+                        }
+
+                        VerticalLayout {
+                            spacing: 5px;
+
+                            Text {
+                                text: @tr("welcome.open_folder");
+                                font-size: 14px;
+                                color: AppTheme.current.text_normal;
+                            }
+
+                            Text {
+                                text: @tr("welcome.open_folder_desc");
+                                font-size: 12px;
+                                color: AppTheme.current.text_extra_muted;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 10px;
+
+                        Text {
+                            text: "📄";
+                            font-size: 16px;
+                            width: 30px;
+                        }
+
+                        VerticalLayout {
+                            spacing: 5px;
+
+                            Text {
+                                text: @tr("welcome.new_file");
+                                font-size: 14px;
+                                color: AppTheme.current.text_normal;
+                            }
+
+                            Text {
+                                text: @tr("welcome.new_file_desc");
+                                font-size: 12px;
+                                color: AppTheme.current.text_extra_muted;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 10px;
+
+                        Text {
+                            text: "💾";
+                            font-size: 16px;
+                            width: 30px;
+                        }
+
+                        VerticalLayout {
+                            spacing: 5px;
+
+                            Text {
+                                text: @tr("welcome.save_file");
+                                font-size: 14px;
+                                color: AppTheme.current.text_normal;
+                            }
+
+                            Text {
+                                text: @tr("welcome.save_file_desc");
+                                font-size: 12px;
+                                color: AppTheme.current.text_extra_muted;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Features section
+            VerticalLayout {
+                spacing: 15px;
+
+                Text {
+                    text: @tr("welcome.features");
+                    font-size: 20px;
+                    font-weight: 600;
+                    color: AppTheme.current.text_normal;
+                }
+
+                VerticalLayout {
+                    spacing: 12px;
+
+                    Text {
+                        text: @tr("welcome.feature_file_browser");
+                        font-size: 13px;
+                        color: AppTheme.current.text_muted;
+                    }
+
+                    Text {
+                        text: @tr("welcome.feature_multi_tabs");
+                        font-size: 13px;
+                        color: AppTheme.current.text_muted;
+                    }
+
+                    Text {
+                        text: @tr("welcome.feature_markdown");
+                        font-size: 13px;
+                        color: AppTheme.current.text_muted;
+                    }
+
+                    Text {
+                        text: @tr("welcome.feature_search_replace");
+                        font-size: 13px;
+                        color: AppTheme.current.text_muted;
+                    }
+
+                    Text {
+                        text: @tr("welcome.feature_binary_viewer");
+                        font-size: 13px;
+                        color: AppTheme.current.text_muted;
+                    }
+                }
+            }
+
+            // Tips section
+            VerticalLayout {
+                spacing: 15px;
+
+                Text {
+                    text: @tr("welcome.tips");
+                    font-size: 20px;
+                    font-weight: 600;
+                    color: AppTheme.current.text_normal;
+                }
+
+                VerticalLayout {
+                    spacing: 12px;
+
+                    Text {
+                        text: @tr("welcome.tip_activity_bar");
+                        font-size: 13px;
+                        color: AppTheme.current.text_muted;
+                    }
+
+                    Text {
+                        text: @tr("welcome.tip_sidebar_resize");
+                        font-size: 13px;
+                        color: AppTheme.current.text_muted;
+                    }
+
+                    Text {
+                        text: @tr("welcome.tip_status_bar");
+                        font-size: 13px;
+                        color: AppTheme.current.text_muted;
+                    }
+                }
+            }
+
+            // Footer
+            Rectangle {
+                height: 1px;
+                background: AppTheme.current.divider;
+            }
+
+            Text {
+                text: @tr("welcome.footer");
+                font-size: 14px;
+                color: AppTheme.current.text_extra_muted;
+                horizontal-alignment: center;
+            }
+        }
+    }
+}

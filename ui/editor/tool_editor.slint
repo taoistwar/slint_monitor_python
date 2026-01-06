@@ -1,0 +1,815 @@
+import {
+    Button,
+    TextEdit,
+    LineEdit,
+    ScrollView,
+    ComboBox,
+    ListView,
+} from "std-widgets.slint";
+import { AppTheme } from "../misc/theme.slint";
+
+
+export struct EmojiItem {
+    char: string,
+    desc: string,
+}
+
+export struct EmojiRow {
+    items: [EmojiItem],
+}
+
+export struct EmojiCategory {
+    name: string,
+    rows: [EmojiRow],
+}
+
+component ThemedButton inherits Rectangle {
+    in-out property <string> text;
+    callback clicked;
+
+    height: 30px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: AppTheme.current.tab_border;
+    background: touch.pressed ? AppTheme.current.tab_active_background : touch.has-hover ? AppTheme.current.tab_close_hover_background : AppTheme.current.tab_inactive_background;
+
+    touch := TouchArea {
+        clicked => {
+            root.clicked();
+        }
+    }
+
+    Text {
+        text: root.text;
+        color: AppTheme.current.text_normal;
+        vertical-alignment: center;
+        horizontal-alignment: center;
+    }
+}
+
+component ThemedLineEdit inherits Rectangle {
+    in-out property <string> text <=> input.text;
+    in property <string> placeholder-text;
+    in property <bool> read-only <=> input.read-only;
+    in property <length> font-size <=> input.font-size;
+
+    height: 30px;
+    background: AppTheme.current.search_input_background;
+    border-width: 1px;
+    border-color: AppTheme.current.search_input_border;
+    border-radius: 4px;
+
+    input := TextInput {
+        width: parent.width - 10px;
+        x: 5px;
+        vertical-alignment: center;
+        color: AppTheme.current.text_normal;
+        single-line: true;
+    }
+
+    if root.text == "" && root.placeholder-text != "": Text {
+        text: root.placeholder-text;
+        color: AppTheme.current.text_placeholder;
+        vertical-alignment: center;
+        x: 5px;
+    }
+}
+
+component ThemedTextEdit inherits Rectangle {
+    in-out property <string> text <=> input.text;
+    in property <bool> read-only <=> input.read-only;
+    in property <length> font-size <=> input.font-size;
+
+    background: AppTheme.current.search_input_background;
+    border-width: 1px;
+    border-color: AppTheme.current.search_input_border;
+    border-radius: 4px;
+
+    input := TextEdit {
+        width: 100%;
+        height: 100%;
+        font-size: 14px;
+        // TextEdit usually handles color internally or via system theme,
+        // but we wrap it to ensure background matches.
+    }
+}
+
+component ToolCard inherits Rectangle {
+    in property <string> title;
+    in property <bool> expanded: true;
+
+    background: AppTheme.current.panel_background;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: AppTheme.current.tab_border;
+    clip: true;
+
+    VerticalLayout {
+        padding: 0px;
+        spacing: 0px;
+
+        // Header
+        Rectangle {
+            height: 36px;
+            background: AppTheme.current.tab_inactive_background;
+
+            // Bottom separator line
+            Rectangle {
+                height: 1px;
+                y: parent.height - 1px;
+                background: AppTheme.current.tab_border;
+                width: 100%;
+            }
+
+            HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                alignment: start;
+
+                Text {
+                    text: root.title;
+                    color: AppTheme.current.text_normal;
+                    font-size: 14px;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        // Content
+        VerticalLayout {
+            padding: 16px;
+            spacing: 16px;
+            @children
+        }
+    }
+}
+
+export component ToolEditor inherits Rectangle {
+    background: AppTheme.current.editor_background;
+
+    // Callbacks for tool operations
+    callback tool_url_encode(string) -> string;
+    callback tool_url_decode(string) -> string;
+    callback tool_timestamp_to_date(string, string) -> string; // timestamp, unit -> date
+    callback tool_date_to_timestamp(string, string) -> string; // date, unit -> timestamp
+    callback tool_base64_encode(string) -> string;
+    callback tool_base64_decode(string) -> string;
+    callback get_current_timestamp() -> string;
+    callback get_current_timestamp_int() -> string; // Get current timestamp as integer
+    callback get_current_timestamp_formatted() -> string; // Get formatted time
+    callback copy_to_clipboard(string);
+    callback tool_calculate_hash(string, string) -> string;
+
+    in property <[EmojiCategory]> emoji_categories: [];
+    property <int> active_emoji_category_index: 0;
+
+    property <int> active_tool_index: 0; // 0: UrlEncode, 1: Timestamp, 2: Base64, 3: Emoji, 4: Signature
+    property <string> url_input: "";
+    property <string> url_output: "";
+
+    // Timestamp properties
+    property <string> ts_input_unix: "";
+    property <string> ts_output_date: "";
+    property <string> ts_unit_unix: "s"; // "s" or "ms"
+
+    property <string> ts_input_date: "";
+    property <string> ts_output_unix: "";
+    property <string> ts_unit_date: "s"; // "s" or "ms"
+
+    property <string> b64_input: "";
+    property <string> b64_output: "";
+    property <string> current_ts_timestamp: ""; // Current timestamp (integer)
+    property <string> current_ts_formatted: ""; // Formatted time string
+    property <string> hash_input: "";
+    property <string> hash_output: "";
+
+    function refresh_current_time() {
+        root.current_ts_formatted = root.get_current_timestamp_formatted();
+        root.current_ts_timestamp = root.get_current_timestamp_int();
+    }
+
+    VerticalLayout {
+        padding: 20px;
+        spacing: 20px;
+
+        // Tool Selection Tab Bar
+        HorizontalLayout {
+            spacing: 10px;
+            height: 36px;
+            alignment: start;
+
+            Rectangle {
+                width: 120px;
+                background: root.active_tool_index == 0 ? AppTheme.current.panel_background : AppTheme.current.tab_inactive_background;
+                border-radius: 4px;
+                border-width: 1px;
+                border-color: AppTheme.current.tab_border;
+
+                TouchArea {
+                    clicked => {
+                        root.active_tool_index = 0;
+                    }
+                }
+
+                Text {
+                    text: @tr("URL Encode");
+                    color: root.active_tool_index == 0 ? AppTheme.current.tab_active_foreground : AppTheme.current.tab_inactive_foreground;
+                    vertical-alignment: center;
+                    horizontal-alignment: center;
+                    font-weight: root.active_tool_index == 0 ? 600 : 400;
+                }
+            }
+
+            Rectangle {
+                width: 120px;
+                background: root.active_tool_index == 1 ? AppTheme.current.panel_background : AppTheme.current.tab_inactive_background;
+                border-radius: 4px;
+                border-width: 1px;
+                border-color: AppTheme.current.tab_border;
+
+                TouchArea {
+                    clicked => {
+                        root.active_tool_index = 1;
+                        root.refresh_current_time();
+                    }
+                }
+
+                Text {
+                    text: @tr("Timestamp");
+                    color: root.active_tool_index == 1 ? AppTheme.current.tab_active_foreground : AppTheme.current.tab_inactive_foreground;
+                    vertical-alignment: center;
+                    horizontal-alignment: center;
+                    font-weight: root.active_tool_index == 1 ? 600 : 400;
+                }
+            }
+
+            Rectangle {
+                width: 120px;
+                background: root.active_tool_index == 2 ? AppTheme.current.panel_background : AppTheme.current.tab_inactive_background;
+                border-radius: 4px;
+                border-width: 1px;
+                border-color: AppTheme.current.tab_border;
+
+                TouchArea {
+                    clicked => {
+                        root.active_tool_index = 2;
+                    }
+                }
+
+                Text {
+                    text: @tr("Base64");
+                    color: root.active_tool_index == 2 ? AppTheme.current.tab_active_foreground : AppTheme.current.tab_inactive_foreground;
+                    vertical-alignment: center;
+                    horizontal-alignment: center;
+                    font-weight: root.active_tool_index == 2 ? 600 : 400;
+                }
+            }
+
+            Rectangle {
+                width: 120px;
+                background: root.active_tool_index == 3 ? AppTheme.current.panel_background : AppTheme.current.tab_inactive_background;
+                border-radius: 4px;
+                border-width: 1px;
+                border-color: AppTheme.current.tab_border;
+
+                TouchArea {
+                    clicked => {
+                        root.active_tool_index = 3;
+                    }
+                }
+
+                Text {
+                    text: @tr("Emoji");
+                    color: root.active_tool_index == 3 ? AppTheme.current.tab_active_foreground : AppTheme.current.tab_inactive_foreground;
+                    vertical-alignment: center;
+                    horizontal-alignment: center;
+                    font-weight: root.active_tool_index == 3 ? 600 : 400;
+                }
+            }
+
+            Rectangle {
+                width: 120px;
+                background: root.active_tool_index == 4 ? AppTheme.current.panel_background : AppTheme.current.tab_inactive_background;
+                border-radius: 4px;
+                border-width: 1px;
+                border-color: AppTheme.current.tab_border;
+
+                TouchArea {
+                    clicked => {
+                        root.active_tool_index = 4;
+                    }
+                }
+
+                Text {
+                    text: @tr("Signature");
+                    color: root.active_tool_index == 4 ? AppTheme.current.tab_active_foreground : AppTheme.current.tab_inactive_foreground;
+                    vertical-alignment: center;
+                    horizontal-alignment: center;
+                    font-weight: root.active_tool_index == 4 ? 600 : 400;
+                }
+            }
+        }
+
+        // Content Area
+        content-area := Rectangle {
+
+            padding: 24px;
+
+            // URL Encode/Decode
+            if root.active_tool_index == 0: VerticalLayout {
+                spacing: 10px;
+                HorizontalLayout {
+                    padding-top: 10px;
+                    Text {
+                        text: @tr("Input:");
+                        color: AppTheme.current.text_normal;
+                        height: 20px;
+                    }
+                }
+
+                ThemedTextEdit {
+                    text <=> root.url_input;
+                    height: content-area.height / 2 - 50px;
+                    font-size: 14px;
+                }
+
+                HorizontalLayout {
+                    spacing: 10px;
+                    ThemedButton {
+                        text: @tr("Encode");
+                        height: 30px;
+                        width: 120px;
+                        clicked => {
+                            root.url_output = root.tool_url_encode(root.url_input);
+                        }
+                    }
+
+                    ThemedButton {
+                        text: @tr("Decode");
+                        height: 30px;
+                        width: 120px;
+                        clicked => {
+                            root.url_output = root.tool_url_decode(root.url_input);
+                        }
+                    }
+
+                    ThemedButton {
+                        text: @tr("Copy");
+                        height: 30px;
+                        width: 120px;
+                        clicked => {
+                            root.copy_to_clipboard(root.url_output);
+                        }
+                    }
+                }
+
+                HorizontalLayout {
+                    Text {
+                        text: @tr("Output:");
+                        color: AppTheme.current.text_normal;
+                        height: 20px;
+                    }
+                }
+
+                ThemedTextEdit {
+                    text: root.url_output;
+                    height: content-area.height / 2 - 50px;
+                    font-size: 14px;
+                    read-only: true;
+                }
+            }
+
+            // Timestamp
+            if root.active_tool_index == 1: VerticalLayout {
+                spacing: 24px;
+                alignment: start;
+
+                // Auto-refresh timer - only runs when timestamp tab is active
+                Timer {
+                    interval: 1s;
+                    running: root.active_tool_index == 1;
+                    triggered => {
+                        root.current_ts_timestamp = root.get_current_timestamp_int();
+                        root.current_ts_formatted = root.get_current_timestamp_formatted();
+                    }
+                }
+
+                VerticalLayout {
+                    spacing: 10px;
+
+                    // Current Timestamp Display - Split into two sections
+                    ToolCard {
+                        title: @tr("Current Time");
+
+                        HorizontalLayout {
+                            spacing: 20px;
+                            alignment: start;
+
+                            // Timestamp section
+                            VerticalLayout {
+                                spacing: 8px;
+
+                                Text {
+                                    text: @tr("Current Timestamp:");
+                                    font-size: 12px;
+                                    color: AppTheme.current.text_normal;
+                                }
+
+                                ThemedLineEdit {
+                                    text: root.current_ts_timestamp;
+                                    font-size: 14px;
+                                    read-only: true;
+                                    width: 300px;
+                                }
+                            }
+
+                            // Formatted time section
+                            VerticalLayout {
+                                spacing: 8px;
+
+                                Text {
+                                    text: @tr("Formatted Time:");
+                                    font-size: 12px;
+                                    color: AppTheme.current.text_normal;
+                                }
+
+                                ThemedLineEdit {
+                                    text: root.current_ts_formatted;
+                                    font-size: 14px;
+                                    read-only: true;
+                                    width: 300px;
+                                }
+                            }
+
+                            // refresh current time
+                            VerticalLayout {
+                                spacing: 8px;
+
+                                Text { }
+
+                                ThemedButton {
+                                    text: @tr("Refresh");
+                                    width: 100px;
+                                    height: 30px;
+                                    clicked => {
+                                        root.refresh_current_time();
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Unix Timestamp -> Date
+                ToolCard {
+                        title: @tr("Unix Timestamp -> Date");
+
+                        HorizontalLayout {
+                            spacing: 20px;
+
+                            VerticalLayout {
+                                spacing: 8px;
+                                Text {
+                                    text: @tr("Timestamp");
+                                    color: AppTheme.current.text_normal;
+                                    font-size: 12px;
+                                }
+
+                                ThemedLineEdit {
+                                    text <=> root.ts_input_unix;
+                                    width: 300px;
+                                    font-size: 14px;
+                                }
+                            }
+
+                            VerticalLayout {
+                                spacing: 8px;
+                                Text {
+                                    text: @tr("Unit");
+                                    color: AppTheme.current.text_normal;
+                                    font-size: 12px;
+                                }
+
+                                ComboBox {
+                                    model: [@tr("Seconds (s)"), @tr("Milliseconds (ms)")];
+                                    current-index: 0;
+                                    width: 120px;
+                                    height: 30px;
+                                    selected(index) => {
+                                        root.ts_unit_unix = index == 0 ? "s" : "ms";
+                                    }
+                                }
+                            }
+
+                            VerticalLayout {
+                                Text { }
+
+                                ThemedButton {
+                                    text: @tr("Convert");
+                                    width: 100px;
+                                    clicked => {
+                                        root.ts_output_date = root.tool_timestamp_to_date(root.ts_input_unix, root.ts_unit_unix);
+                                    }
+                                }
+                            }
+                        }
+
+                        ThemedLineEdit {
+                            text: root.ts_output_date;
+                            font-size: 14px;
+                            read-only: true;
+                        }
+                    }
+
+                    // Date -> Unix Timestamp
+                ToolCard {
+                        title: @tr("Date -> Unix Timestamp");
+
+                        HorizontalLayout {
+                            spacing: 20px;
+
+                            VerticalLayout {
+                                spacing: 8px;
+                                Text {
+                                    text: @tr("Date (YYYY-MM-DD HH:MM:SS)");
+                                    color: AppTheme.current.text_normal;
+                                    font-size: 12px;
+                                }
+
+                                ThemedLineEdit {
+                                    text <=> root.ts_input_date;
+                                    width: 300px;
+                                    font-size: 14px;
+                                }
+                            }
+
+                            VerticalLayout {
+                                spacing: 8px;
+                                Text {
+                                    text: @tr("Unit");
+                                    color: AppTheme.current.text_normal;
+                                    font-size: 12px;
+                                }
+
+                                ComboBox {
+                                    model: [@tr("Seconds (s)"), @tr("Milliseconds (ms)")];
+                                    current-index: 0;
+                                    width: 120px;
+                                    height: 30px;
+                                    selected(index) => {
+                                        root.ts_unit_date = index == 0 ? "s" : "ms";
+                                    }
+                                }
+                            }
+
+                            VerticalLayout {
+                                Text { }
+
+                                ThemedButton {
+                                    text: @tr("Convert");
+                                    width: 100px;
+                                    clicked => {
+                                        root.ts_output_unix = root.tool_date_to_timestamp(root.ts_input_date, root.ts_unit_date);
+                                    }
+                                }
+                            }
+                        }
+
+                        ThemedLineEdit {
+                            text: root.ts_output_unix;
+                            read-only: true;
+                            font-size: 14px;
+                        }
+                    }
+                }
+            }
+
+            // Base64
+            if root.active_tool_index == 2: VerticalLayout {
+                spacing: 10px;
+                Text {
+                    text: @tr("Input:");
+                    color: AppTheme.current.text_normal;
+                    height: 20px;
+                }
+
+                ThemedTextEdit {
+                    text <=> root.b64_input;
+                    height: content-area.height / 2 - 50px;
+                    font-size: 14px;
+                }
+
+                HorizontalLayout {
+                    spacing: 10px;
+                    ThemedButton {
+                        text: @tr("Encode");
+                        height: 30px;
+                        width: 120px;
+                        clicked => {
+                            root.b64_output = root.tool_base64_encode(root.b64_input);
+                        }
+                    }
+
+                    ThemedButton {
+                        text: @tr("Decode");
+                        height: 30px;
+                        width: 120px;
+                        clicked => {
+                            root.b64_output = root.tool_base64_decode(root.b64_input);
+                        }
+                    }
+                }
+
+                HorizontalLayout {
+                    Text {
+                        text: @tr("Output:");
+                        color: AppTheme.current.text_normal;
+                        height: 20px;
+                    }
+                }
+
+                ThemedTextEdit {
+                    text: root.b64_output;
+                    height: content-area.height / 2 - 50px;
+                    font-size: 14px;
+                    read-only: true;
+                }
+            }
+
+            // Emoji
+            if root.active_tool_index == 3: HorizontalLayout {
+                spacing: 10px;
+
+                // Category List
+                Rectangle {
+                    width: 150px;
+                    background: AppTheme.current.sidebar_background;
+                    border-radius: 4px;
+
+                    ListView {
+                        for category[i] in root.emoji_categories: Rectangle {
+                            height: 40px;
+                            background: root.active_emoji_category_index == i ? AppTheme.current.tab_active_background : transparent;
+
+                            TouchArea {
+                                clicked => {
+                                    root.active_emoji_category_index = i;
+                                }
+                            }
+
+                            Text {
+                                text: category.name;
+                                color: AppTheme.current.text_normal;
+                                vertical-alignment: center;
+                                x: 10px;
+                            }
+                        }
+                    }
+                }
+
+                // Emoji Grid
+                Rectangle {
+                    background: AppTheme.current.editor_background;
+                    border-radius: 4px;
+                    clip: true;
+
+                    ListView {
+                        for row in root.emoji_categories[root.active_emoji_category_index].rows: HorizontalLayout {
+                            height: 50px;
+                            spacing: 5px;
+                            padding: 5px;
+
+                            for item in row.items: Rectangle {
+                                width: 50px;
+                                height: 40px;
+                                border-radius: 4px;
+                                background: item-area.pressed ? AppTheme.current.splitter_hover_background : transparent;
+
+                                item-area := TouchArea {
+                                    clicked => {
+                                        root.copy_to_clipboard(item.char);
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    alignment: center;
+                                    Text {
+                                        text: item.char;
+                                        font-size: 20px;
+                                        horizontal-alignment: center;
+                                    }
+
+                                    Text {
+                                        text: item.desc;
+                                        font-size: 10px;
+                                        color: AppTheme.current.text_muted;
+                                        horizontal-alignment: center;
+                                        overflow: elide;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Tip
+                    Text {
+                        text: @tr("Tip: Click symbol to copy to clipboard");
+                        color: AppTheme.current.text_muted;
+                        font-size: 12px;
+                        y: parent.height - 20px;
+                        x: 10px;
+                    }
+                }
+            }
+
+            // Signature
+            if root.active_tool_index == 4: VerticalLayout {
+                spacing: 10px;
+
+                Text {
+                    text: @tr("Input:");
+                    color: AppTheme.current.text_normal;
+                    height: 20px;
+                }
+
+                ThemedTextEdit {
+                    text <=> root.hash_input;
+                    height: content-area.height / 2 - 50px;
+                    font-size: 14px;
+                }
+
+                HorizontalLayout {
+                    spacing: 10px;
+                    ThemedButton {
+                        text: "MD5";
+                        height: 30px;
+                        clicked => {
+                            root.hash_output = root.tool_calculate_hash(root.hash_input, "MD5");
+                        }
+                    }
+
+                    ThemedButton {
+                        text: "SHA-1";
+                        height: 30px;
+                        clicked => {
+                            root.hash_output = root.tool_calculate_hash(root.hash_input, "SHA-1");
+                        }
+                    }
+
+                    ThemedButton {
+                        text: "SHA-224";
+                        height: 30px;
+                        clicked => {
+                            root.hash_output = root.tool_calculate_hash(root.hash_input, "SHA-224");
+                        }
+                    }
+
+                    ThemedButton {
+                        text: "SHA-256";
+                        height: 30px;
+                        clicked => {
+                            root.hash_output = root.tool_calculate_hash(root.hash_input, "SHA-256");
+                        }
+                    }
+
+                    ThemedButton {
+                        text: "SHA-384";
+                        height: 30px;
+                        clicked => {
+                            root.hash_output = root.tool_calculate_hash(root.hash_input, "SHA-384");
+                        }
+                    }
+
+                    ThemedButton {
+                        text: "SHA-512";
+                        height: 30px;
+                        clicked => {
+                            root.hash_output = root.tool_calculate_hash(root.hash_input, "SHA-512");
+                        }
+                    }
+
+                    ThemedButton {
+                        text: @tr("Copy");
+                        height: 30px;
+                        clicked => {
+                            root.copy_to_clipboard(root.hash_output);
+                        }
+                    }
+                }
+
+                Text {
+                    text: @tr("Output:");
+                    color: AppTheme.current.text_normal;
+                    height: 20px;
+                }
+
+                ThemedTextEdit {
+                    text: root.hash_output;
+                    height: content-area.height / 2 - 50px;
+                    font-size: 14px;
+                    read-only: true;
+                }
+            }
+        }
+    }
+}

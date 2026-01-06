@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+logs/
+.encryption_key
+.mcp_servers.json
+.user_credentials.json
+bak.mcp_servers.json
+.vscode/
+.qoder/
+trajectories/
+test.sh
+*.log
+.trae/
+libs/
+.env
+test.py
+test.sql

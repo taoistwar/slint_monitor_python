@@ -1,0 +1,194 @@
+import { EditorTab } from "../../editor/editor.slint";
+import { Icons } from "../../misc/fonts.slint";
+import { ScrollView } from "std-widgets.slint";
+import { AppTheme } from "../../misc/theme.slint";
+
+export component OpenEditorsPanel inherits Rectangle {
+    in-out property <[EditorTab]> open_editors;
+    in-out property <int> active_editor_index;
+    property <bool> expanded: true;
+    callback switch_editor(int);
+    callback new_untitled_file();
+    callback save_all();
+    callback close_all();
+    callback close_editor_tab(int);
+
+    background: AppTheme.current.sidebar_background;
+
+    VerticalLayout {
+        padding: 0px;
+        spacing: 0px;
+
+        // Header
+        Rectangle {
+            height: 22px;
+
+            // Toggle area for the whole header
+            TouchArea {
+                clicked => {
+                    root.expanded = !root.expanded;
+                }
+            }
+
+            HorizontalLayout {
+                padding-left: 5px;
+                padding-right: 5px;
+                spacing: 5px;
+
+                // Expand/Collapse icon
+                Text {
+                    text: root.expanded ? Icons.chevron_down : Icons.chevron_right;
+                    font-family: "codicon";
+                    color: AppTheme.current.text_normal;
+                    font-size: 10px;
+                    width: 12px;
+                    vertical-alignment: center;
+                }
+
+                Text {
+                    text: @tr("sidebar.open_editors_title");
+                    color: AppTheme.current.sidebar_header_foreground;
+                    font-size: 11px;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                }
+
+                if root.open_editors.length > 0: HorizontalLayout {
+
+                    // New Untitled File
+                    Rectangle {
+                        width: 24px;
+                        height: 22px;
+                        background: new-touch.has-hover ? AppTheme.current.splitter_background : transparent;
+                        border-radius: 3px;
+                        new-touch := TouchArea {
+                            clicked => {
+                                root.new_untitled_file();
+                            }
+                        }
+
+                        Text {
+                            text: Icons.new_file;
+                            font-family: "codicon";
+                            color: AppTheme.current.text_normal;
+                            vertical-alignment: center;
+                            horizontal-alignment: center;
+                            font-size: 14px;
+                        }
+                    }
+
+                    // Save All
+                    Rectangle {
+                        width: 24px;
+                        height: 22px;
+                        background: save-all-touch.has-hover ? AppTheme.current.splitter_background : transparent;
+                        border-radius: 3px;
+                        save-all-touch := TouchArea {
+                            clicked => {
+                                root.save_all();
+                            }
+                        }
+
+                        Text {
+                            text: Icons.save;
+                            font-family: "codicon";
+                            color: AppTheme.current.text_normal;
+                            vertical-alignment: center;
+                            horizontal-alignment: center;
+                            font-size: 12px;
+                        }
+                    }
+
+                    // Close All
+                    Rectangle {
+                        width: 24px;
+                        height: 22px;
+                        background: close-all-touch.has-hover ? AppTheme.current.splitter_background : transparent;
+                        border-radius: 3px;
+                        close-all-touch := TouchArea {
+                            clicked => {
+                                root.close_all();
+                            }
+                        }
+
+                        Text {
+                            text: Icons.close_all;
+                            font-family: "codicon";
+
+                            color: AppTheme.current.text_normal;
+                            vertical-alignment: center;
+                            horizontal-alignment: center;
+                            font-size: 12px;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Editor list
+        if root.expanded: ScrollView {
+            viewport-height: root.open_editors.length * 22px;
+
+            height: root.open_editors.length * 22px > 200px ? 200px : root.open_editors.length * 22px;
+
+            for editor[idx] in root.open_editors: Rectangle {
+                y: idx * 22px;
+                height: 22px;
+                background: idx == root.active_editor_index ? AppTheme.current.panel_background : (editor-touch.has-hover ? AppTheme.current.splitter_background : transparent);
+
+                editor-touch := TouchArea {
+                    clicked => {
+                        root.switch_editor(idx);
+                    }
+                }
+
+                HorizontalLayout {
+                    padding-left: 28px;
+                    padding-right: 5px;
+                    spacing: 6px;
+
+                    // File type icon
+                Text {
+                        text: editor.icon;
+                        vertical-alignment: center;
+                        font-size: 14px;
+                        width: 20px;
+                    }
+
+                    // File name
+                Text {
+                        text: editor.name + (editor.is_modified ? " ●" : "");
+                        color: AppTheme.current.text_normal;
+                        font-size: 13px;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                        overflow: elide;
+                    }
+
+                    // Close button (visible on hover or active)
+                if idx == root.active_editor_index || editor-touch.has-hover: Rectangle {
+                        width: 20px;
+                        height: 20px;
+                        border-radius: 3px;
+                        background: close-touch.has-hover ? AppTheme.current.tab_close_hover_background : transparent;
+
+                        close-touch := TouchArea {
+                            clicked => {
+                                root.close_editor_tab(idx);
+                            }
+                        }
+
+                        Text {
+                            text: Icons.close;
+                            font-family: "codicon";
+                            color: AppTheme.current.tab_close_icon_foreground;
+                            font-size: 16px;
+                            vertical-alignment: center;
+                            horizontal-alignment: center;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

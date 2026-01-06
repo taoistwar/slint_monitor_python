@@ -1,0 +1,184 @@
+// Command Palette component - similar to VS Code's command palette
+import { AppTheme } from "../misc/theme.slint";
+import { ScrollView } from "std-widgets.slint";
+
+export struct CommandItem {
+    label: string,
+    description: string,
+    code: string,
+}
+
+export component CommandPalette inherits PopupWindow {
+    close-policy: close-on-click-outside;
+
+    in property <string> placeholder: @tr("command_palette.placeholder");
+    in property <[CommandItem]> items: [];
+    in property <int> initial_selected_index: 0;
+    in-out property <int> selected_index: 0;
+
+    callback item_selected(string);
+    callback preview_item(string);
+    callback filter_changed(string);
+
+    width: 600px;
+    height: min(400px, 60px + items.length * 40px);
+
+    forward-focus: input;
+
+    Rectangle {
+        background: AppTheme.current.panel_background;
+        border-width: 1px;
+        border-color: AppTheme.current.divider;
+        border-radius: 6px;
+        drop-shadow-blur: 16px;
+        drop-shadow-color: #00000040;
+        drop-shadow-offset-y: 4px;
+
+        scope := FocusScope {
+            key-pressed(event) => {
+                if (event.text == Key.Escape) {
+                    root.close();
+                    return accept;
+                }
+                if (event.text == Key.DownArrow) {
+                    if (root.selected_index < root.items.length - 1) {
+                        root.selected_index += 1;
+                        root.preview_item(root.items[root.selected_index].code);
+                    }
+                    return accept;
+                }
+                if (event.text == Key.UpArrow) {
+                    if (root.selected_index > 0) {
+                        root.selected_index -= 1;
+                        root.preview_item(root.items[root.selected_index].code);
+                    }
+                    return accept;
+                }
+                if (event.text == Key.Return) {
+                    root.item_selected(root.items[root.selected_index].code);
+                    root.close();
+                    return accept;
+                }
+                reject
+            }
+
+            VerticalLayout {
+                spacing: 0px;
+
+                // Input area
+                Rectangle {
+                    height: 48px;
+                    background: AppTheme.current.search_input_background;
+
+                    HorizontalLayout {
+                        padding: 12px;
+                        spacing: 8px;
+
+                        // Icon
+                        Text {
+                            text: "🔍";
+                            font-size: 16px;
+                            vertical-alignment: center;
+                        }
+
+                        // Input field
+                        input := TextInput {
+                            text: "";
+                            color: AppTheme.current.text_normal;
+                            font-size: 13px;
+                            vertical-alignment: center;
+                            horizontal-stretch: 1;
+                            single-line: true;
+
+                            edited => {
+                                root.selected_index = 0;
+                                root.filter_changed(self.text);
+                            }
+
+                            accepted => {
+                                root.item_selected(root.selected_index);
+                                root.close();
+                            }
+                        }
+                    }
+
+                    // Placeholder text (overlay)
+                    if input.text == "": Text {
+                        x: 36px; // Adjust based on padding + icon
+                        text: root.placeholder;
+                        color: AppTheme.current.text_muted;
+                        font-size: 13px;
+                        vertical-alignment: center;
+                    }
+                }
+
+                // Divider
+                Rectangle {
+                    height: 1px;
+                    background: AppTheme.current.divider;
+                }
+
+                // Items list
+                ScrollView {
+                    items-container := VerticalLayout {
+                        spacing: 0px;
+
+                        for item[index] in root.items: Rectangle {
+                            height: 40px;
+                            background: index == root.selected_index ? AppTheme.current.search_option_checked_background : (item-touch.has-hover ? AppTheme.current.tab_inactive_background : transparent);
+
+                            item-touch := TouchArea {
+                                mouse-cursor: pointer;
+
+                                moved => {
+                                    if self.has-hover && root.selected_index != index {
+                                        root.selected_index = index;
+                                        // Don't preview on mouse move to avoid recursion
+                                        // Preview only happens on keyboard navigation
+                                    }
+                                }
+
+                                clicked => {
+                                    root.item_selected(item.code);
+                                    root.close();
+                                }
+                            }
+
+                            HorizontalLayout {
+                                padding-left: 16px;
+                                padding-right: 16px;
+                                spacing: 12px;
+
+                                VerticalLayout {
+                                    horizontal-stretch: 1;
+                                    alignment: center;
+
+                                    Text {
+                                        text: item.label;
+                                        color: index == root.selected_index ? AppTheme.current.search_option_checked_foreground : AppTheme.current.text_normal;
+                                        font-size: 13px;
+                                        horizontal-alignment: left;
+                                    }
+                                }
+
+                                if item.description != "": Text {
+                                    text: item.description;
+                                    color: index == root.selected_index ? AppTheme.current.search_option_checked_foreground : AppTheme.current.text_muted;
+                                    font-size: 11px;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Initialize selected index when shown
+    init => {
+        root.selected_index = root.initial_selected_index;
+        input.text = ""; // Reset input
+        input.focus(); // Focus input
+    }
+}

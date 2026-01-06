@@ -1,0 +1,59 @@
+import { AppTheme } from "../misc/theme.slint";
+import { Icons } from "../misc/fonts.slint";
+
+export component ActivityBar inherits Rectangle {
+    width: 48px;
+    background: AppTheme.current.activitybar_background;
+
+    in-out property <int> active_view: 0; // 0: Files, 1: Search
+    callback switch_view(int);
+    VerticalLayout {
+        padding-top: 10px;
+        spacing: 15px;
+        alignment: start;
+
+        // Files icon
+        Rectangle {
+            height: 48px;
+            width: 48px;
+            background: root.active_view == 0 ? AppTheme.current.activitybar_active_background : transparent;
+
+            files-touch := TouchArea {
+                clicked => {
+                    root.switch_view(0);
+                }
+            }
+
+            Text {
+                text: Icons.explorer;
+                font-family: "codicon";
+                color: root.active_view == 0 ? AppTheme.current.activitybar_icon_active : AppTheme.current.activitybar_icon_inactive;
+                font-size: 24px;
+                x: 12px;
+                y: 12px;
+            }
+        }
+
+        // Search icon
+        Rectangle {
+            height: 48px;
+            width: 48px;
+            background: root.active_view == 1 ? AppTheme.current.activitybar_active_background : transparent;
+
+            search-touch := TouchArea {
+                clicked => {
+                    root.switch_view(1);
+                }
+            }
+
+            Text {
+                text: Icons.search;
+                font-family: "codicon";
+                color: root.active_view == 1 ? AppTheme.current.activitybar_icon_active : AppTheme.current.activitybar_icon_inactive;
+                font-size: 24px;
+                x: 12px;
+                y: 12px;
+            }
+        }
+    }
+}

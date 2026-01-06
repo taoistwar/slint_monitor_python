@@ -1,0 +1,86 @@
+import { Palette } from "std-widgets.slint";
+
+export struct AppThemeColors {
+    window_background: color,
+    editor_background: color,
+    panel_background: color,
+    sidebar_background: color,
+    sidebar_header_foreground: color,
+
+    activitybar_background: color,
+    activitybar_active_background: color,
+    activitybar_icon_active: color,
+    activitybar_icon_inactive: color,
+
+    statusbar_background: color,
+    statusbar_foreground: color,
+
+    splitter_background: color,
+    splitter_hover_background: color,
+
+    tab_active_background: color,
+    tab_inactive_background: color,
+    tab_border: color,
+    tab_active_foreground: color,
+    tab_inactive_foreground: color,
+    tab_close_hover_background: color,
+    tab_close_icon_foreground: color,
+
+    text_normal: color,
+    text_muted: color,
+    text_extra_muted: color,
+    text_placeholder: color,
+
+    divider: color,
+
+    search_input_background: color,
+    search_input_border: color,
+    search_input_placeholder: color,
+    search_option_checked_background: color,
+    search_option_checked_foreground: color,
+    search_option_foreground: color,
+}
+
+export global AppTheme {
+
+    in-out property <AppThemeColors> current: {
+        window_background: #ffffff,
+        editor_background: #ffffff,
+        panel_background: #f3f3f3,
+        sidebar_background: #f3f3f3,
+        sidebar_header_foreground: #616161,
+
+        activitybar_background: #f3f3f3,
+        activitybar_active_background: #e5e5e5,
+        activitybar_icon_active: #007acc,
+        activitybar_icon_inactive: #616161,
+
+        statusbar_background: #007acc,
+        statusbar_foreground: #ffffff,
+
+        splitter_background: #e5e5e5,
+        splitter_hover_background: #007acc,
+
+        tab_active_background: #ffffff,
+        tab_inactive_background: #f3f3f3,
+        tab_border: #dddddd,
+        tab_active_foreground: #333333,
+        tab_inactive_foreground: #616161,
+        tab_close_hover_background: #e5e5e5,
+        tab_close_icon_foreground: #333333,
+
+        text_normal: #333333,
+        text_muted: #616161,
+        text_extra_muted: #999999,
+        text_placeholder: #a0a0a0,
+
+        divider: #e5e5e5,
+
+        search_input_background: #ffffff,
+        search_input_border: #c4c4c4,
+        search_input_placeholder: #a0a0a0,
+        search_option_checked_background: #007acc,
+        search_option_checked_foreground: #ffffff,
+        search_option_foreground: #333333
+    };
+}
